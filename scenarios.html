@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="en" data-page="scenarios" data-base="">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Self-heal scenarios — NovaCart QA Lab</title>
+<link rel="icon" href="assets/img/placeholder.svg">
+<link rel="stylesheet" href="assets/css/styles.css">
+<style>
+  .sc-grid { display: grid; grid-template-columns: 250px 1fr; gap: 30px; align-items: start; }
+  @media (max-width: 960px) { .sc-grid { grid-template-columns: 1fr; } }
+  .sc-side { position: sticky; top: calc(var(--header-h) + 16px); }
+
+  .score { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1px; background: var(--line);
+           border: 1px solid var(--line); border-radius: var(--r-lg); overflow: hidden; }
+  .score > div { background: var(--surface); padding: 14px 16px; text-align: center; }
+  .score b { display: block; font-size: 24px; letter-spacing: -.02em; line-height: 1.15; }
+  .score span { font-size: 11px; letter-spacing: .07em; text-transform: uppercase; color: var(--text-3); font-weight: 700; }
+  .score .s-pass b { color: #00765f; }
+  .score .s-fail b { color: #b9353a; }
+  .score .s-block b { color: #9a5a00; }
+
+  .suite-link { display: flex; justify-content: space-between; gap: 8px; padding: 7px 10px;
+                border-radius: 8px; font-size: 13px; color: var(--text-2); cursor: pointer;
+                border: 0; background: none; width: 100%; text-align: left; font-family: inherit; }
+  .suite-link:hover { background: var(--surface-2); color: var(--text); }
+  .suite-link.on { background: var(--violet-soft); color: var(--violet-dark); font-weight: 650; }
+  .suite-link .c { font-variant-numeric: tabular-nums; color: var(--text-3); font-size: 12px; }
+
+  .suite-head { margin: 34px 0 16px; }
+  .suite-head:first-of-type { margin-top: 0; }
+  .suite-head h2 { font-size: 20px; margin-bottom: 4px; }
+  .suite-head .sh-n { display: inline-grid; place-items: center; width: 26px; height: 26px;
+                      border-radius: 8px; background: var(--ink); color: #fff; font-size: 12px;
+                      font-weight: 800; margin-right: 8px; vertical-align: -5px; }
+
+  .sc { border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface);
+        margin-bottom: 14px; box-shadow: var(--sh-1); overflow: hidden; }
+  .sc.is-pass  { border-left: 4px solid var(--teal); }
+  .sc.is-fail  { border-left: 4px solid var(--rose); }
+  .sc.is-block { border-left: 4px solid var(--amber); }
+  .sc.is-na    { opacity: .55; }
+
+  .sc-top { display: flex; gap: 12px; align-items: flex-start; padding: 15px 18px; cursor: pointer; }
+  .sc-top:hover { background: #fafbff; }
+  .sc-id { font-family: var(--mono); font-size: 12px; font-weight: 700; color: var(--violet-dark);
+           background: var(--violet-soft); padding: 3px 8px; border-radius: 7px; flex: none; }
+  .sc-title { font-weight: 600; font-size: 14.5px; flex: 1; line-height: 1.4; }
+  .sc-flags { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; flex: none; }
+  .sev { font-size: 10.5px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase;
+         padding: 3px 8px; border-radius: 999px; }
+  .sev-blocker { background: var(--rose-soft); color: #a8242a; }
+  .sev-major   { background: var(--amber-soft); color: #9a5a00; }
+  .sev-minor   { background: var(--surface-2); color: var(--text-2); }
+  .chip-chaos { font-family: var(--mono); font-size: 11px; background: var(--ink); color: #9fe9d8;
+                padding: 3px 8px; border-radius: 7px; }
+
+  .sc-body { padding: 0 18px 18px; border-top: 1px solid var(--line); }
+  .sc-body[hidden] { display: none; }
+  .sc-row { display: grid; grid-template-columns: 110px 1fr; gap: 10px; padding: 11px 0;
+            border-bottom: 1px dashed var(--line); font-size: 13.5px; }
+  .sc-row:last-of-type { border-bottom: 0; }
+  .sc-row > b { font-size: 11px; letter-spacing: .07em; text-transform: uppercase;
+                color: var(--text-3); padding-top: 2px; }
+  @media (max-width: 620px) { .sc-row { grid-template-columns: 1fr; gap: 3px; } }
+  .sc-target { font-family: var(--mono); font-size: 12px; background: var(--surface-2);
+               border: 1px solid var(--line); border-radius: 7px; padding: 6px 9px;
+               display: inline-block; word-break: break-all; }
+  .sc-finds { background: var(--rose-soft); border-left: 3px solid var(--rose);
+              border-radius: 0 8px 8px 0; padding: 9px 12px; color: #8d2126; }
+
+  .sc-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
+                padding-top: 14px; margin-top: 4px; border-top: 1px solid var(--line); }
+  .st-btn { padding: 6px 13px; border-radius: 999px; border: 1px solid var(--line-strong);
+            background: var(--surface); cursor: pointer; font-size: 12.5px; font-weight: 600;
+            font-family: inherit; color: var(--text-2); }
+  .st-btn:hover { border-color: #b4bdd4; }
+  .st-btn.on[data-st="pass"]    { background: var(--teal); border-color: var(--teal); color: #fff; }
+  .st-btn.on[data-st="fail"]    { background: var(--rose); border-color: var(--rose); color: #fff; }
+  .st-btn.on[data-st="blocked"] { background: var(--amber); border-color: var(--amber); color: #fff; }
+  .st-btn.on[data-st="na"]      { background: var(--ink-3); border-color: var(--ink-3); color: #fff; }
+
+  .sc-note { width: 100%; margin-top: 10px; min-height: 54px; font-size: 13px; }
+
+  @media print {
+    .site-header, .topbar, .chaos-bar, .site-footer, .sc-side, .no-print { display: none !important; }
+    .sc-body { display: block !important; }
+    .sc { break-inside: avoid; box-shadow: none; }
+  }
+</style>
+</head>
+<body>
+<div id="site-header"></div>
+
+<section class="section">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow">Test plan</div>
+      <h1 style="font-size:32px">Self-heal scenario catalog</h1>
+      <p class="muted" style="max-width:76ch">
+        <b data-sc="total-count">—</b> scenarios across twelve suites. Each one is a specific way a
+        locator can break, the exact place on this site to reproduce it, what a correct healer should
+        do, and the defect it exposes when it doesn't. Mark results as you go — they're saved in this
+        browser and export to CSV or JSON.
+      </p>
+    </div>
+
+    <div class="score" style="margin-bottom:24px">
+      <div><b data-sc="n-total">0</b><span>scenarios</span></div>
+      <div class="s-pass"><b data-sc="n-pass">0</b><span>pass</span></div>
+      <div class="s-fail"><b data-sc="n-fail">0</b><span>fail</span></div>
+      <div class="s-block"><b data-sc="n-blocked">0</b><span>blocked</span></div>
+      <div><b data-sc="n-todo">0</b><span>not run</span></div>
+    </div>
+
+    <div class="sc-grid">
+      <!-- ============================================================ SIDE -->
+      <aside class="sc-side no-print">
+        <div class="card card-pad" style="padding:14px">
+          <input class="input" type="search" data-sc="search" placeholder="Search scenarios…"
+                 style="margin-bottom:12px">
+
+          <div class="label" style="font-size:11px">Severity</div>
+          <label class="check" style="margin-bottom:5px"><input type="checkbox" data-sev="blocker" checked><span>Blocker</span></label>
+          <label class="check" style="margin-bottom:5px"><input type="checkbox" data-sev="major" checked><span>Major</span></label>
+          <label class="check" style="margin-bottom:12px"><input type="checkbox" data-sev="minor" checked><span>Minor</span></label>
+
+          <div class="label" style="font-size:11px">Status</div>
+          <select class="select" data-sc="status-filter" style="margin-bottom:14px">
+            <option value="">All statuses</option>
+            <option value="todo">Not run</option>
+            <option value="pass">Pass</option>
+            <option value="fail">Fail</option>
+            <option value="blocked">Blocked</option>
+            <option value="na">Not applicable</option>
+          </select>
+
+          <div class="label" style="font-size:11px">Suites</div>
+          <div data-sc="suite-list"></div>
+
+          <hr style="margin:14px 0">
+          <button class="btn btn-sm btn-ghost btn-block" data-sc="expand-all" style="margin-bottom:7px">Expand all</button>
+          <button class="btn btn-sm btn-ghost btn-block" data-sc="collapse-all" style="margin-bottom:7px">Collapse all</button>
+          <button class="btn btn-sm btn-soft btn-block" data-sc="export-csv" style="margin-bottom:7px">Export CSV</button>
+          <button class="btn btn-sm btn-soft btn-block" data-sc="export-json" style="margin-bottom:7px">Export JSON</button>
+          <button class="btn btn-sm btn-ghost btn-block" data-sc="print" style="margin-bottom:7px">Print / PDF</button>
+          <button class="btn btn-sm btn-ghost btn-block" data-sc="reset">Clear results</button>
+        </div>
+      </aside>
+
+      <!-- ============================================================ LIST -->
+      <div>
+        <div class="alert alert-info no-print" style="margin-bottom:22px">
+          <span>💡</span>
+          <span><b>How to use this.</b> Record each flow with Chaos Mode <b>off</b>, then replay at the
+            level the scenario names. After every heal, read the resolved element's
+            <span class="locator">data-qa</span> and check it has no
+            <span class="locator">data-chaos-decoy</span> — that pair is your automated pass/fail oracle.
+            Start with suite&nbsp;A; if those fail, the rest won't tell you anything useful.</span>
+        </div>
+
+        <div data-sc="list"></div>
+
+        <div class="card card-pad center muted hidden" data-sc="empty" style="padding:50px">
+          No scenarios match these filters.
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div id="site-footer"></div>
+
+<script src="assets/js/data.js"></script>
+<script src="assets/js/scenarios-data.js"></script>
+<script src="assets/js/components.js"></script>
+<script src="assets/js/app.js"></script>
+<script>
+document.addEventListener("nc:ready", function () {
+  var NC = window.NC, esc = NC.esc;
+  var SC = window.SCENARIOS, SUITES = window.SCENARIO_SUITES;
+  var KEY = "nc_scenario_results";
+  var sel = function (n, r) { return (r || document).querySelector('[data-sc="' + n + '"]'); };
+
+  var results = {};
+  try { results = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { results = {}; }
+  function save() { localStorage.setItem(KEY, JSON.stringify(results)); }
+  function statusOf(id) { return (results[id] && results[id].status) || "todo"; }
+  function noteOf(id) { return (results[id] && results[id].note) || ""; }
+
+  var filters = { q: "", sev: { blocker: true, major: true, minor: true }, suite: "", status: "" };
+
+  /* ------------------------------------------------------------- render */
+  function card(s) {
+    var st = statusOf(s.id);
+    var cls = { pass: "is-pass", fail: "is-fail", blocked: "is-block", na: "is-na" }[st] || "";
+    return '' +
+      '<article class="sc ' + cls + '" data-id="' + s.id + '">' +
+      '  <div class="sc-top" data-toggle>' +
+      '    <span class="sc-id">' + s.id + "</span>" +
+      '    <span class="sc-title">' + esc(s.title) + "</span>" +
+      '    <span class="sc-flags">' +
+      '      <span class="sev sev-' + s.sev + '">' + s.sev + "</span>" +
+      '      <span class="chip-chaos">chaos: ' + esc(s.chaos) + "</span>" +
+      "    </span>" +
+      "  </div>" +
+      '  <div class="sc-body" hidden>' +
+      '    <div class="sc-row"><b>Where</b><span>' + esc(s.page) + "</span></div>" +
+      '    <div class="sc-row"><b>Target</b><span class="sc-target">' + esc(s.target) + "</span></div>" +
+      '    <div class="sc-row"><b>Steps</b><span>' + esc(s.steps) + "</span></div>" +
+      '    <div class="sc-row"><b>Expected</b><span>' + esc(s.expect) + "</span></div>" +
+      '    <div class="sc-row"><b>Finds</b><span class="sc-finds">' + esc(s.finds) + "</span></div>" +
+      '    <div class="sc-actions no-print">' +
+      '      <span class="tiny muted" style="margin-right:4px">Result:</span>' +
+      ["pass", "fail", "blocked", "na"].map(function (k) {
+        var lbl = { pass: "Pass", fail: "Fail", blocked: "Blocked", na: "N/A" }[k];
+        return '<button class="st-btn' + (st === k ? " on" : "") + '" data-st="' + k + '">' + lbl + "</button>";
+      }).join("") +
+      '      <button class="st-btn" data-st="todo" style="margin-left:auto">Reset</button>' +
+      "    </div>" +
+      '    <textarea class="textarea sc-note no-print" data-note placeholder="Notes — what your engine actually did, heal time, confidence, candidate list…">' +
+      esc(noteOf(s.id)) + "</textarea>" +
+      "  </div>" +
+      "</article>";
+  }
+
+  function matches(s) {
+    if (!filters.sev[s.sev]) return false;
+    if (filters.suite && s.suite !== filters.suite) return false;
+    if (filters.status && statusOf(s.id) !== filters.status) return false;
+    if (filters.q) {
+      var hay = (s.id + " " + s.title + " " + s.page + " " + s.target + " " +
+                 s.steps + " " + s.expect + " " + s.finds).toLowerCase();
+      if (hay.indexOf(filters.q) < 0) return false;
+    }
+    return true;
+  }
+
+  function render() {
+    var list = sel("list"), html = "", shown = 0;
+    SUITES.forEach(function (su) {
+      var items = SC.filter(function (s) { return s.suite === su.key && matches(s); });
+      if (!items.length) return;
+      shown += items.length;
+      html += '<div class="suite-head"><h2><span class="sh-n">' + su.n + "</span>" +
+              esc(su.label) + ' <span class="badge">' + items.length + "</span></h2>" +
+              '<p class="muted" style="font-size:13.5px;margin:0;max-width:78ch">' + esc(su.blurb) + "</p></div>";
+      html += items.map(card).join("");
+    });
+    list.innerHTML = html;
+    sel("empty").classList.toggle("hidden", shown > 0);
+    paintScore();
+  }
+
+  function paintScore() {
+    var n = { pass: 0, fail: 0, blocked: 0, na: 0, todo: 0 };
+    SC.forEach(function (s) { n[statusOf(s.id)]++; });
+    sel("n-total").textContent   = String(SC.length);
+    sel("n-pass").textContent    = String(n.pass);
+    sel("n-fail").textContent    = String(n.fail);
+    sel("n-blocked").textContent = String(n.blocked);
+    sel("n-todo").textContent    = String(n.todo);
+
+    SUITES.forEach(function (su) {
+      var box = document.querySelector('[data-suite="' + su.key + '"] .c');
+      if (!box) return;
+      var items = SC.filter(function (s) { return s.suite === su.key; });
+      var done = items.filter(function (s) { return statusOf(s.id) !== "todo"; }).length;
+      box.textContent = done + "/" + items.length;
+    });
+  }
+
+  /* --------------------------------------------------------------- side */
+  sel("suite-list").innerHTML =
+    '<button class="suite-link on" data-suite=""><span>All suites</span>' +
+    '<span class="c">' + SC.length + "</span></button>" +
+    SUITES.map(function (su) {
+      var c = SC.filter(function (s) { return s.suite === su.key; }).length;
+      return '<button class="suite-link" data-suite="' + su.key + '">' +
+             "<span>" + su.n + " · " + esc(su.label) + '</span><span class="c">0/' + c + "</span></button>";
+    }).join("");
+
+  sel("suite-list").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-suite]"); if (!b) return;
+    NC.$$("[data-suite]").forEach(function (x) { x.classList.remove("on"); });
+    b.classList.add("on");
+    filters.suite = b.getAttribute("data-suite");
+    render();
+  });
+
+  sel("search").addEventListener("input", function (e) {
+    filters.q = e.target.value.trim().toLowerCase(); render();
+  });
+  NC.$$("[data-sev]").forEach(function (c) {
+    c.addEventListener("change", function () { filters.sev[c.dataset.sev] = c.checked; render(); });
+  });
+  sel("status-filter").addEventListener("change", function (e) {
+    filters.status = e.target.value; render();
+  });
+
+  /* --------------------------------------------------------------- list */
+  sel("list").addEventListener("click", function (e) {
+    var art = e.target.closest(".sc"); if (!art) return;
+    var id = art.dataset.id;
+
+    if (e.target.closest("[data-toggle]")) {
+      var body = art.querySelector(".sc-body");
+      body.hidden = !body.hidden;
+      return;
+    }
+    var btn = e.target.closest(".st-btn");
+    if (btn) {
+      var st = btn.dataset.st;
+      results[id] = results[id] || {};
+      results[id].status = st;
+      results[id].at = new Date().toISOString();
+      save();
+      art.className = "sc " + ({ pass: "is-pass", fail: "is-fail", blocked: "is-block", na: "is-na" }[st] || "");
+      NC.$$(".st-btn", art).forEach(function (x) { x.classList.toggle("on", x.dataset.st === st && st !== "todo"); });
+      paintScore();
+      if (st === "fail") NC.toast(id + " marked as FAIL", "err", 2200);
+    }
+  });
+
+  sel("list").addEventListener("input", function (e) {
+    if (!e.target.matches("[data-note]")) return;
+    var id = e.target.closest(".sc").dataset.id;
+    results[id] = results[id] || { status: statusOf(id) };
+    results[id].note = e.target.value;
+    save();
+  });
+
+  sel("expand-all").addEventListener("click", function () {
+    NC.$$(".sc-body").forEach(function (b) { b.hidden = false; });
+  });
+  sel("collapse-all").addEventListener("click", function () {
+    NC.$$(".sc-body").forEach(function (b) { b.hidden = true; });
+  });
+  sel("print").addEventListener("click", function () { window.print(); });
+
+  sel("reset").addEventListener("click", async function () {
+    var ok = await NC.modal({
+      title: "Clear all results?",
+      body: '<p class="muted">Statuses and notes for all ' + SC.length +
+            " scenarios will be removed from this browser.</p>",
+      ok: "Clear", cancel: "Keep", danger: true
+    });
+    if (!ok) return;
+    results = {}; save(); render();
+    NC.toast("Results cleared", "");
+  });
+
+  function download(name, text, type) {
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([text], { type: type }));
+    a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    NC.toast(name + " downloaded", "ok");
+  }
+  sel("export-csv").addEventListener("click", function () {
+    var q = function (v) { return '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"'; };
+    var head = ["id", "suite", "severity", "chaos", "title", "page", "target",
+                "steps", "expected", "finds", "status", "note", "updated"];
+    var body = SC.map(function (s) {
+      var r = results[s.id] || {};
+      var su = SUITES.filter(function (x) { return x.key === s.suite; })[0] || {};
+      return [s.id, su.label || s.suite, s.sev, s.chaos, s.title, s.page, s.target,
+              s.steps, s.expect, s.finds, statusOf(s.id), r.note || "", r.at || ""].map(q).join(",");
+    });
+    download("novacart-selfheal-scenarios.csv", head.join(",") + "\n" + body.join("\n"), "text/csv");
+  });
+  sel("export-json").addEventListener("click", function () {
+    var out = {
+      exportedAt: new Date().toISOString(),
+      summary: SC.reduce(function (a, s) { a[statusOf(s.id)] = (a[statusOf(s.id)] || 0) + 1; return a; }, {}),
+      scenarios: SC.map(function (s) {
+        var r = results[s.id] || {};
+        return Object.assign({}, s, { status: statusOf(s.id), note: r.note || "", updated: r.at || null });
+      })
+    };
+    download("novacart-selfheal-scenarios.json", JSON.stringify(out, null, 2), "application/json");
+  });
+
+  sel("total-count").textContent = String(SC.length);
+  render();
+});
+</script>
+</body>
+</html>

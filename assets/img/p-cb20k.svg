@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" role="img">
+  <defs>
+    <linearGradient id="bgK" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2b3340"/><stop offset="1" stop-color="#46506a"/>
+    </linearGradient>
+    <linearGradient id="mtK" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity=".9"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity=".45"/>
+    </linearGradient>
+    <filter id="shK" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="14" stdDeviation="18" flood-color="#0b1020" flood-opacity=".28"/>
+    </filter>
+  </defs>
+  <rect width="800" height="600" fill="url(#bgK)"/>
+  <circle cx="650" cy="110" r="190" fill="#ffffff" opacity=".07"/>
+  <circle cx="130" cy="520" r="150" fill="#ffffff" opacity=".05"/>
+  <g filter="url(#shK)">
+  <rect x="296" y="150" width="208" height="310" rx="34" fill="#eef0f7"/>
+  <rect x="320" y="186" width="160" height="78" rx="16" fill="#141a2e"/>
+  <text x="400" y="240" font-family="Helvetica,Arial" font-size="40" font-weight="700"
+        fill="#00bfa6" text-anchor="middle">20K</text>
+  <g fill="#c6cbdb">
+    <rect x="336" y="306" width="48" height="16" rx="8"/>
+    <rect x="416" y="306" width="48" height="16" rx="8"/>
+    <rect x="336" y="356" width="128" height="14" rx="7"/>
+  </g>
+  <rect x="356" y="408" width="88" height="10" rx="5" fill="#6d5bff"/></g>
+</svg>

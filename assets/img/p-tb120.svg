@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" role="img">
+  <defs>
+    <linearGradient id="bgE" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#5a2b36"/><stop offset="1" stop-color="#8a3b4a"/>
+    </linearGradient>
+    <linearGradient id="mtE" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity=".9"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity=".45"/>
+    </linearGradient>
+    <filter id="shE" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="14" stdDeviation="18" flood-color="#0b1020" flood-opacity=".28"/>
+    </filter>
+  </defs>
+  <rect width="800" height="600" fill="url(#bgE)"/>
+  <circle cx="650" cy="110" r="190" fill="#ffffff" opacity=".07"/>
+  <circle cx="130" cy="520" r="150" fill="#ffffff" opacity=".05"/>
+  <g filter="url(#shE)">
+  <path d="M368 120 q-30 90 0 180 h64 q30-90 0-180 z" fill="#f0d8d6"/>
+  <path d="M368 490 q-30-90 0-180 h64 q30 90 0 180 z" fill="#f0d8d6"/>
+  <rect x="338" y="236" width="124" height="140" rx="40" fill="#f6f7fb"/>
+  <rect x="356" y="254" width="88" height="104" rx="28" fill="#141a2e"/>
+  <rect x="372" y="282" width="56" height="8" rx="4" fill="#ff7a7a"/>
+  <rect x="372" y="300" width="40" height="8" rx="4" fill="#5c6480"/></g>
+</svg>

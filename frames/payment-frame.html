@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Secure payment (iframe)</title>
+<link rel="stylesheet" href="../assets/css/styles.css">
+<style>
+  body { background: var(--surface); padding: 22px; }
+  .frame-tag { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+               color: var(--teal); background: var(--teal-soft); padding: 3px 8px;
+               border-radius: 999px; display: inline-block; }
+  .cards { display: flex; gap: 6px; }
+  .cardlogo { width: 38px; height: 25px; border-radius: 5px; background: var(--surface-2);
+              border: 1px solid var(--line); display: grid; place-items: center;
+              font-size: 9px; font-weight: 800; letter-spacing: .04em; color: var(--text-2); }
+  .cardlogo.on { border-color: var(--violet); background: var(--violet-soft); color: var(--violet-dark); }
+</style>
+</head>
+<body>
+  <div class="spread" style="margin-bottom:14px">
+    <span class="frame-tag" data-qa="pay-tag">iframe · #paymentFrame</span>
+    <div class="cards" data-qa="card-logos">
+      <span class="cardlogo" data-qa="logo-visa">VISA</span>
+      <span class="cardlogo" data-qa="logo-mc">MC</span>
+      <span class="cardlogo" data-qa="logo-amex">AMEX</span>
+    </div>
+  </div>
+
+  <h3 data-qa="pay-title" style="margin-bottom:2px">Card details</h3>
+  <p class="muted tiny" data-qa="pay-sub">
+    Demo gateway. Use <span class="mono">4242 4242 4242 4242</span> to succeed,
+    <span class="mono">4000 0000 0000 0002</span> to be declined.
+  </p>
+
+  <form id="payForm" name="payForm" data-qa="pay-form" novalidate>
+    <div class="field">
+      <label for="cardNumber">Card number <span class="req">*</span></label>
+      <input class="input mono" id="cardNumber" name="cardNumber" inputmode="numeric"
+             placeholder="0000 0000 0000 0000" maxlength="23" autocomplete="off"
+             data-testid="card-number" data-qa="card-number">
+      <div class="error-text hidden" data-qa="card-number-error">Enter a 16-digit card number</div>
+    </div>
+
+    <div class="field">
+      <label for="cardName">Name on card <span class="req">*</span></label>
+      <input class="input" id="cardName" name="cardName" placeholder="ALEX RIVERA" autocomplete="off"
+             data-testid="card-name" data-qa="card-name">
+      <div class="error-text hidden" data-qa="card-name-error">Name is required</div>
+    </div>
+
+    <div class="grid-2">
+      <div class="field">
+        <label for="cardExpiry">Expiry <span class="req">*</span></label>
+        <input class="input mono" id="cardExpiry" name="cardExpiry" placeholder="MM/YY" maxlength="5"
+               inputmode="numeric" autocomplete="off" data-testid="card-expiry" data-qa="card-expiry">
+        <div class="error-text hidden" data-qa="card-expiry-error">Use MM/YY</div>
+      </div>
+      <div class="field">
+        <label for="cardCvc">CVC <span class="req">*</span></label>
+        <input class="input mono" id="cardCvc" name="cardCvc" placeholder="123" maxlength="4"
+               inputmode="numeric" type="password" autocomplete="off"
+               data-testid="card-cvc" data-qa="card-cvc">
+        <div class="error-text hidden" data-qa="card-cvc-error">3 or 4 digits</div>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="payCountry">Billing country</label>
+      <select class="select" id="payCountry" name="billingCountry"
+              data-testid="billing-country" data-qa="billing-country">
+        <option value="">Select a country…</option>
+      </select>
+    </div>
+
+    <label class="check" data-qa="save-card-label">
+      <input type="checkbox" id="saveCard" name="saveCard" data-testid="save-card" data-qa="save-card">
+      <span>Save this card for next time</span>
+    </label>
+
+    <button class="btn btn-block btn-lg" type="submit" id="paySubmit"
+            data-testid="pay-submit" data-qa="pay-submit" style="margin-top:8px">
+      Validate card
+    </button>
+  </form>
+
+  <div class="alert alert-err hidden" style="margin-top:14px" data-qa="pay-declined" role="alert">
+    ✕ <span>Card declined by the issuer. Try a different card.</span>
+  </div>
+
+  <!-- ===================== NESTED IFRAME: 3-D Secure challenge ======== -->
+  <div class="iframe-box hidden" style="margin-top:18px" data-qa="threeds-wrap">
+    <div class="iframe-label">
+      <span>nested iframe · #paymentFrame → #threeDSFrame</span>
+      <span class="locator">frame → frame</span>
+    </div>
+    <iframe id="threeDSFrame" name="threeDSFrame" title="3-D Secure challenge"
+            data-qa="iframe-threeds" src="3ds-frame.html" height="310"></iframe>
+  </div>
+
+  <div class="alert alert-ok hidden" style="margin-top:14px" data-qa="pay-success" role="status">
+    ✓ <span>Card verified. Token <b class="mono" data-qa="pay-token"></b></span>
+  </div>
+
+<script src="../assets/js/data.js"></script>
+<script src="../assets/js/app.js"></script>
+<script>
+document.addEventListener("nc:ready", function () {
+  var NC = window.NC, qa = NC.qa;
+
+  qa("billing-country").innerHTML = '<option value="">Select a country…</option>' +
+    (window.COUNTRIES || []).map(function (c) { return "<option>" + c + "</option>"; }).join("");
+
+  var num = qa("card-number");
+  num.addEventListener("input", function () {
+    var v = num.value.replace(/\D/g, "").slice(0, 19);
+    num.value = v.replace(/(.{4})/g, "$1 ").trim();
+    var brand = v[0] === "4" ? "visa" : v[0] === "5" ? "mc" : v[0] === "3" ? "amex" : null;
+    ["visa", "mc", "amex"].forEach(function (b) {
+      qa("logo-" + b).classList.toggle("on", b === brand);
+    });
+  });
+
+  var exp = qa("card-expiry");
+  exp.addEventListener("input", function () {
+    var v = exp.value.replace(/\D/g, "").slice(0, 4);
+    exp.value = v.length > 2 ? v.slice(0, 2) + "/" + v.slice(2) : v;
+  });
+  qa("card-cvc").addEventListener("input", function (e) {
+    e.target.value = e.target.value.replace(/\D/g, "").slice(0, 4);
+  });
+
+  function setErr(name, bad) {
+    qa(name + "-error").classList.toggle("hidden", !bad);
+    qa(name).classList.toggle("is-error", !!bad);
+    return !bad;
+  }
+
+  qa("pay-form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var digits = num.value.replace(/\s/g, "");
+    var ok = true;
+    ok = setErr("card-number", digits.length < 15) && ok;
+    ok = setErr("card-name",   !qa("card-name").value.trim()) && ok;
+    ok = setErr("card-expiry", !/^\d{2}\/\d{2}$/.test(exp.value)) && ok;
+    ok = setErr("card-cvc",    qa("card-cvc").value.length < 3) && ok;
+    if (!ok) return;
+
+    qa("pay-declined").classList.add("hidden");
+    qa("pay-success").classList.add("hidden");
+
+    if (digits === "4000000000000002") {
+      qa("pay-declined").classList.remove("hidden");
+      try { parent.postMessage({ source: "novacart", type: "payment", status: "declined" }, "*"); } catch (x) {}
+      return;
+    }
+
+    /* open the nested 3-D Secure frame */
+    qa("threeds-wrap").classList.remove("hidden");
+    qa("threeds-wrap").scrollIntoView({ behavior: "smooth", block: "nearest" });
+  });
+
+  /* the nested frame reports back up to this frame */
+  window.addEventListener("message", function (ev) {
+    var d = ev.data || {};
+    if (d.source !== "novacart" || d.type !== "threeds") return;
+    if (d.status === "approved") {
+      var token = "tok_" + Math.random().toString(36).slice(2, 10).toUpperCase();
+      qa("pay-token").textContent = token;
+      qa("pay-success").classList.remove("hidden");
+      qa("threeds-wrap").classList.add("hidden");
+      /* bubble the result to the top-level page */
+      try {
+        parent.postMessage({ source: "novacart", type: "payment", status: "approved",
+                             token: token, last4: num.value.replace(/\s/g, "").slice(-4) }, "*");
+      } catch (x) {}
+    } else {
+      qa("pay-declined").classList.remove("hidden");
+    }
+  });
+});
+</script>
+</body>
+</html>

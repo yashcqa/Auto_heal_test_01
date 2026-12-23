@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en" data-page="confirmation" data-base="">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Order confirmed — NovaCart</title>
+<link rel="icon" href="assets/img/placeholder.svg">
+<link rel="stylesheet" href="assets/css/styles.css">
+<style>
+  .tick { width: 66px; height: 66px; border-radius: 50%; background: var(--teal-soft);
+          color: #00765f; display: grid; place-items: center; font-size: 30px; margin: 0 auto 14px;
+          border: 2px solid #b7eee3; }
+  .timeline { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; margin: 26px 0 8px; }
+  .tl { text-align: center; position: relative; padding-top: 30px; font-size: 13px; }
+  .tl::before { content: ""; position: absolute; top: 9px; left: 0; right: 0; height: 2px; background: var(--line); }
+  .tl:first-child::before { left: 50%; }
+  .tl:last-child::before  { right: 50%; }
+  .tl .pt { position: absolute; top: 2px; left: 50%; transform: translateX(-50%);
+            width: 16px; height: 16px; border-radius: 50%; background: var(--surface);
+            border: 2px solid var(--line-strong); }
+  .tl.done .pt { background: var(--teal); border-color: var(--teal); }
+  .tl.done { color: var(--teal); font-weight: 600; }
+  .tl.now .pt { background: var(--violet); border-color: var(--violet);
+                box-shadow: 0 0 0 4px rgba(109,91,255,.18); }
+  .tl.now { color: var(--violet-dark); font-weight: 650; }
+  @media print { .site-header, .topbar, .chaos-bar, .site-footer, .no-print { display: none !important; } }
+</style>
+</head>
+<body>
+<div id="site-header"></div>
+
+<section class="section">
+  <div class="wrap" style="max-width:860px">
+    <div class="card card-pad center" data-qa="confirmation-card">
+      <div class="tick" data-qa="success-tick">✓</div>
+      <h1 style="font-size:28px" data-testid="confirmation-heading" data-qa="confirmation-heading">
+        Thank you — your order is confirmed
+      </h1>
+      <p class="muted" data-qa="confirmation-sub">
+        A receipt is on its way to <b data-qa="confirm-email">—</b>.
+      </p>
+
+      <div class="row" style="justify-content:center;gap:10px;margin:18px 0 4px">
+        <span class="badge badge-new" data-qa="order-status">Confirmed</span>
+        <span class="badge" data-qa="order-number-badge">Order
+          <b class="mono" data-testid="order-number" data-qa="order-number">—</b></span>
+        <button class="btn btn-sm btn-ghost no-print" data-qa="copy-order-number">Copy</button>
+      </div>
+
+      <div class="timeline" data-qa="order-timeline">
+        <div class="tl done" data-qa="tl-placed"><span class="pt"></span>Placed</div>
+        <div class="tl now"  data-qa="tl-packing"><span class="pt"></span>Packing</div>
+        <div class="tl"      data-qa="tl-shipped"><span class="pt"></span>Shipped</div>
+        <div class="tl"      data-qa="tl-delivered"><span class="pt"></span>Delivered</div>
+      </div>
+    </div>
+
+    <div class="grid-2" style="gap:20px;margin-top:20px">
+      <div class="card card-pad">
+        <div class="eyebrow">Delivering to</div>
+        <div data-qa="confirm-name" style="font-weight:650">—</div>
+        <div class="muted tiny" data-qa="confirm-address">—</div>
+        <hr>
+        <div class="spread tiny"><span class="muted">Method</span><b data-qa="confirm-method">—</b></div>
+        <div class="spread tiny"><span class="muted">Estimated arrival</span><b data-qa="confirm-eta">—</b></div>
+        <div class="spread tiny"><span class="muted">Tracking</span>
+          <b class="mono" data-qa="confirm-tracking">—</b></div>
+      </div>
+      <div class="card card-pad">
+        <div class="eyebrow">Payment</div>
+        <div class="spread tiny"><span class="muted">Card</span><b data-qa="confirm-card">—</b></div>
+        <div class="spread tiny"><span class="muted">Token</span><b class="mono" data-qa="confirm-token">—</b></div>
+        <div class="spread tiny"><span class="muted">Documents attached</span><b data-qa="confirm-files">0</b></div>
+        <hr>
+        <div class="spread"><span class="muted">Order total</span>
+          <b style="font-size:20px" data-testid="confirm-total" data-qa="confirm-total">—</b></div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:20px">
+      <div class="card-head"><h3>Items in this order</h3>
+        <span class="badge" data-qa="confirm-item-count">0</span></div>
+      <div class="table-wrap">
+        <table class="tbl" data-qa="confirm-items">
+          <thead><tr><th>Product</th><th class="num">Qty</th><th class="num">Total</th></tr></thead>
+          <tbody data-qa="confirm-items-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card card-pad no-print" style="margin-top:20px">
+      <div class="spread" style="flex-wrap:wrap">
+        <div>
+          <h3 style="font-size:16px;margin-bottom:2px">How was the checkout?</h3>
+          <span class="tiny muted">One click, no form — a quick post-flow verify target.</span>
+        </div>
+        <div class="rating" data-qa="feedback-rating" role="radiogroup" aria-label="Rate the checkout">
+          <button data-qa="fb-1" data-v="1" aria-label="1 star">★</button>
+          <button data-qa="fb-2" data-v="2" aria-label="2 stars">★</button>
+          <button data-qa="fb-3" data-v="3" aria-label="3 stars">★</button>
+          <button data-qa="fb-4" data-v="4" aria-label="4 stars">★</button>
+          <button data-qa="fb-5" data-v="5" aria-label="5 stars">★</button>
+        </div>
+      </div>
+      <div class="ok-text hidden" data-qa="feedback-thanks">Thanks — recorded <b data-qa="feedback-value"></b>/5.</div>
+    </div>
+
+    <div class="row no-print" style="margin-top:22px;justify-content:center">
+      <button class="btn btn-ghost" data-qa="print-order">🖨 Print</button>
+      <button class="btn btn-ghost" data-qa="download-receipt">⬇ Download receipt (.txt)</button>
+      <a class="btn" href="index.html" data-qa="back-to-shop">Continue shopping</a>
+    </div>
+
+    <div class="note" style="margin-top:22px">
+      <b>Assertion ideas:</b> heading text, <span class="locator">[data-qa="order-number"]</span> matches
+      <span class="mono">NC-YYYY-NNNNNN</span>, total equals the checkout total, item count matches the cart,
+      status badge reads <i>Confirmed</i>.
+    </div>
+  </div>
+</section>
+
+<div id="site-footer"></div>
+
+<script src="assets/js/data.js"></script>
+<script src="assets/js/components.js"></script>
+<script src="assets/js/app.js"></script>
+<script>
+document.addEventListener("nc:ready", function () {
+  var NC = window.NC, qa = NC.qa;
+  var order = null;
+  try { order = JSON.parse(sessionStorage.getItem("nc_order")); } catch (e) {}
+
+  if (!order) {
+    /* direct visit without checking out — build a demo order so the page is
+       still testable on its own */
+    order = {
+      id: "NC-" + new Date().getFullYear() + "-480921",
+      placedAt: new Date().toISOString(),
+      name: "Alex Rivera", email: "qa@novacart.test",
+      address: "14 Harbour Way, London EC2A 4NE, United Kingdom",
+      speed: "standard", total: "$428.92", last4: "4242", token: "tok_DEMO1234", files: 2,
+      items: [
+        { sku: "NX-700", name: "Nebula NX-700 Headphones", qty: 1, total: 249 },
+        { sku: "KS-87",  name: "Keystone 87 Mechanical Keyboard", qty: 1, total: 159 }
+      ]
+    };
+    NC.toast("No live order found — showing a demo order", "", 5000);
+  }
+
+  var speeds = { standard: "Standard (3–5 working days)", express: "Express (next working day)",
+                 timed: "Timed slot delivery" };
+  var days = { standard: 4, express: 1, timed: 2 }[order.speed] || 4;
+  var eta = new Date(Date.now() + days * 864e5);
+
+  qa("order-number").textContent  = order.id;
+  qa("confirm-email").textContent = order.email;
+  qa("confirm-name").textContent  = order.name;
+  qa("confirm-address").textContent = order.address;
+  qa("confirm-method").textContent  = speeds[order.speed] || "Standard";
+  qa("confirm-eta").textContent = eta.toLocaleDateString(undefined,
+    { weekday: "short", day: "numeric", month: "short" });
+  qa("confirm-tracking").textContent = "NV" + order.id.slice(-6) + "GB";
+  qa("confirm-card").textContent  = order.last4 ? "•••• " + order.last4 : "Invoice";
+  qa("confirm-token").textContent = order.token || "—";
+  qa("confirm-files").textContent = String(order.files || 0);
+  qa("confirm-total").textContent = order.total;
+  qa("confirm-item-count").textContent = order.items.length + " item(s)";
+  qa("confirm-items-body").innerHTML = order.items.map(function (i) {
+    return '<tr data-qa="confirm-row-' + i.sku + '"><td>' + NC.esc(i.name) +
+      '<div class="tiny muted mono">' + i.sku + "</div></td>" +
+      '<td class="num">' + i.qty + '</td><td class="num"><b>' + NC.money(i.total) + "</b></td></tr>";
+  }).join("");
+
+  qa("copy-order-number").addEventListener("click", function () {
+    try { navigator.clipboard.writeText(order.id); } catch (e) {}
+    NC.toast("Order number copied: " + order.id, "ok");
+  });
+
+  qa("print-order").addEventListener("click", function () { window.print(); });
+
+  qa("download-receipt").addEventListener("click", function () {
+    var txt = [
+      "NOVACART — ORDER RECEIPT", "========================", "",
+      "Order:    " + order.id,
+      "Placed:   " + new Date(order.placedAt).toLocaleString(),
+      "Customer: " + order.name + " <" + order.email + ">",
+      "Ship to:  " + order.address,
+      "Method:   " + (speeds[order.speed] || "Standard"), "",
+      "ITEMS", "-----"
+    ].concat(order.items.map(function (i) {
+      return "  " + i.qty + " x " + i.name + "  (" + i.sku + ")  " + NC.money(i.total);
+    })).concat(["", "TOTAL: " + order.total, "",
+      "Demo receipt — no payment was taken."]).join("\n");
+
+    var blob = new Blob([txt], { type: "text/plain" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = order.id + "-receipt.txt";
+    document.body.appendChild(a); a.click(); a.remove();
+    NC.toast("Receipt downloaded", "ok");
+  });
+
+  NC.$$('[data-qa^="fb-"]').forEach(function (b) {
+    b.addEventListener("click", function () {
+      var v = Number(b.dataset.v);
+      NC.$$('[data-qa^="fb-"]').forEach(function (x) {
+        x.classList.toggle("on", Number(x.dataset.v) <= v);
+      });
+      qa("feedback-value").textContent = String(v);
+      qa("feedback-thanks").classList.remove("hidden");
+    });
+  });
+
+  NC.chaosify(document.body);
+});
+</script>
+</body>
+</html>

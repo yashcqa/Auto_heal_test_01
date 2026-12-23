@@ -1,0 +1,771 @@
+<!doctype html>
+<html lang="en" data-page="playground" data-base="">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Element playground — NovaCart QA Lab</title>
+<link rel="icon" href="assets/img/placeholder.svg">
+<link rel="stylesheet" href="assets/css/styles.css">
+<style>
+  .pg { display: grid; grid-template-columns: 220px 1fr; gap: 32px; align-items: start; }
+  @media (max-width: 900px) { .pg { grid-template-columns: 1fr; } }
+  .pg-nav { position: sticky; top: calc(var(--header-h) + 16px); font-size: 13.5px; }
+  .pg-nav a { display: block; padding: 6px 10px; border-radius: 8px; color: var(--text-2); }
+  .pg-nav a:hover { background: var(--surface-2); color: var(--text); text-decoration: none; }
+  .pg-sec { scroll-margin-top: calc(var(--header-h) + 20px); margin-bottom: 26px; }
+  .pg-sec > .card-head .n {
+    width: 24px; height: 24px; border-radius: 7px; background: var(--violet-soft);
+    color: var(--violet-dark); font-size: 12px; font-weight: 800; display: grid; place-items: center;
+  }
+  .demo { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; }
+  .ctx-menu { position: fixed; z-index: 400; background: var(--surface); border: 1px solid var(--line);
+              border-radius: var(--r); box-shadow: var(--sh-3); padding: 6px; min-width: 190px; }
+  .ctx-menu[hidden] { display: none; }
+  .ctx-menu button { display: block; width: 100%; text-align: left; padding: 8px 11px; border: 0;
+                     background: none; border-radius: 7px; cursor: pointer; font-size: 13.5px; }
+  .ctx-menu button:hover { background: var(--violet-soft); }
+  .tip { position: relative; display: inline-block; }
+  .tip .tip-body { position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%);
+                   background: var(--ink); color: #fff; padding: 7px 11px; border-radius: 8px;
+                   font-size: 12.5px; white-space: nowrap; opacity: 0; visibility: hidden; transition: .15s; }
+  .tip:hover .tip-body { opacity: 1; visibility: visible; }
+  .scrollbox { height: 190px; overflow: auto; border: 1px solid var(--line); border-radius: var(--r);
+               padding: 12px; background: var(--surface); }
+  .lt { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .lt th, .lt td { padding: 9px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+  .lt th { font-size: 11px; letter-spacing: .07em; text-transform: uppercase; color: var(--text-3); }
+  .pager { display: flex; gap: 5px; }
+  .pager button { min-width: 34px; height: 34px; border: 1px solid var(--line-strong); background: var(--surface);
+                  border-radius: 8px; cursor: pointer; font-size: 13px; }
+  .pager button.on { background: var(--violet); color: #fff; border-color: var(--violet); }
+</style>
+</head>
+<body>
+<div id="site-header"></div>
+
+<section class="section">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow">Reference</div>
+      <h1 style="font-size:32px">Element playground</h1>
+      <p class="muted" style="max-width:70ch">Every interactive pattern the storefront uses, isolated and
+        labelled. Each control carries a stable <span class="locator">data-qa</span> plus deliberately
+        fragile <code>id</code>, <code>class</code>, <code>name</code> and <code>data-testid</code>
+        attributes that Chaos Mode rewrites on every load.</p>
+    </div>
+
+    <div class="pg">
+      <!-- ============================================================ NAV -->
+      <nav class="pg-nav" data-qa="pg-nav" aria-label="Playground sections">
+        <a href="#chaos"      data-qa="nav-chaos">01 · Chaos mode</a>
+        <a href="#inputs"     data-qa="nav-inputs">02 · Text inputs</a>
+        <a href="#selects"    data-qa="nav-selects">03 · Selects &amp; dropdowns</a>
+        <a href="#choices"    data-qa="nav-choices">04 · Checks, radios, switches</a>
+        <a href="#buttons"    data-qa="nav-buttons">05 · Buttons &amp; states</a>
+        <a href="#shadow"     data-qa="nav-shadow">06 · Shadow DOM</a>
+        <a href="#frames"     data-qa="nav-frames">07 · Iframes</a>
+        <a href="#uploads"    data-qa="nav-uploads">08 · File uploads</a>
+        <a href="#timing"     data-qa="nav-timing">09 · Dynamic &amp; timing</a>
+        <a href="#tables"     data-qa="nav-tables">10 · Tables</a>
+        <a href="#dialogs"    data-qa="nav-dialogs">11 · Dialogs &amp; alerts</a>
+        <a href="#mouse"      data-qa="nav-mouse">12 · Mouse actions</a>
+        <a href="#keyboard"   data-qa="nav-keyboard">13 · Keyboard</a>
+        <a href="#verify"     data-qa="nav-verify">14 · Verify targets</a>
+        <a href="#links"      data-qa="nav-links">15 · Links &amp; windows</a>
+        <a href="#locators"   data-qa="nav-locators">16 · Locator guide</a>
+      </nav>
+
+      <div>
+        <!-- ===================================================== 01 CHAOS -->
+        <section class="card pg-sec" id="chaos">
+          <div class="card-head"><h3><span class="n" style="display:inline-grid;vertical-align:-5px">01</span> Chaos mode</h3>
+            <span class="badge" data-qa="chaos-status">off</span></div>
+          <div class="card-pad">
+            <p class="muted">Toggle it in the dark bar at the top of every page. What changes at each level:</p>
+            <table class="lt" data-qa="chaos-table">
+              <thead><tr><th>Level</th><th>Mutations applied on load</th></tr></thead>
+              <tbody>
+                <tr><td><b>light</b></td><td><code>id</code> replaced with a random token; a noise class appended and class order shuffled</td></tr>
+                <tr><td><b>medium</b></td><td>everything above, plus <code>name</code> randomised, <code>data-testid</code> removed, placeholders reworded and button labels swapped for synonyms (“Add to cart” → “Add to bag”)</td></tr>
+                <tr><td><b>heavy</b></td><td>everything above, plus extra wrapper <code>&lt;div&gt;</code>s injected, sibling order shuffled in marked containers, and hidden <b>decoy elements that steal the original id</b></td></tr>
+              </tbody>
+            </table>
+            <div class="note" style="margin-top:14px">
+              The seed is sticky, so the same seed reproduces the same mutations. Press
+              <b>New seed</b> in the bar for a fresh scramble. <span class="locator">data-qa</span> is
+              never touched — use it as the ground truth your healed locator should converge on.
+            </div>
+            <div class="row" style="margin-top:14px">
+              <span class="badge">current level <b data-qa="chaos-level-out">—</b></span>
+              <span class="badge">seed <b class="mono" data-qa="chaos-seed-out">—</b></span>
+              <span class="badge">mutations <b data-qa="chaos-mut-out">—</b></span>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================================================== 02 INPUTS -->
+        <section class="card pg-sec" id="inputs">
+          <div class="card-head"><h3><span class="n" style="display:inline-grid;vertical-align:-5px">02</span> Text inputs</h3></div>
+          <div class="card-pad">
+            <div class="demo">
+              <div class="field"><label for="inText">Text</label>
+                <input class="input" id="inText" name="plainText" data-testid="in-text" data-qa="in-text" placeholder="Plain text"></div>
+              <div class="field"><label for="inEmail">Email</label>
+                <input class="input" type="email" id="inEmail" name="emailField" data-testid="in-email" data-qa="in-email" placeholder="you@company.com"></div>
+              <div class="field"><label for="inPass">Password</label>
+                <input class="input" type="password" id="inPass" name="passField" data-testid="in-password" data-qa="in-password" placeholder="••••••••"></div>
+              <div class="field"><label for="inNum">Number</label>
+                <input class="input" type="number" id="inNum" name="numField" min="0" max="100" step="5" data-qa="in-number" value="25"></div>
+              <div class="field"><label for="inTel">Telephone</label>
+                <input class="input" type="tel" id="inTel" name="telField" data-qa="in-tel" placeholder="+44 7700 900123"></div>
+              <div class="field"><label for="inUrl">URL</label>
+                <input class="input" type="url" id="inUrl" name="urlField" data-qa="in-url" placeholder="https://example.com"></div>
+              <div class="field"><label for="inDate">Date</label>
+                <input class="input" type="date" id="inDate" name="dateField" data-qa="in-date"></div>
+              <div class="field"><label for="inTime">Time</label>
+                <input class="input" type="time" id="inTime" name="timeField" data-qa="in-time"></div>
+              <div class="field"><label for="inDt">Date &amp; time</label>
+                <input class="input" type="datetime-local" id="inDt" name="dtField" data-qa="in-datetime"></div>
+              <div class="field"><label for="inMonth">Month</label>
+                <input class="input" type="month" id="inMonth" name="monthField" data-qa="in-month"></div>
+              <div class="field"><label for="inSearch">Search</label>
+                <input class="input" type="search" id="inSearch" name="searchField" data-qa="in-search" placeholder="Search…"></div>
+              <div class="field"><label for="inColor">Colour</label><br>
+                <input type="color" id="inColor" name="colorField" data-qa="in-color" value="#6d5bff"></div>
+              <div class="field"><label for="inRange">Range <b class="mono" data-qa="range-out">50</b></label>
+                <input type="range" id="inRange" name="rangeField" min="0" max="100" value="50" data-qa="in-range"></div>
+              <div class="field"><label for="inReadonly">Read-only</label>
+                <input class="input" id="inReadonly" value="Cannot be edited" readonly data-qa="in-readonly"></div>
+              <div class="field"><label for="inDisabled">Disabled</label>
+                <input class="input" id="inDisabled" value="Disabled input" disabled data-qa="in-disabled"></div>
+              <div class="field"><label for="inMax">Max length 10</label>
+                <input class="input" id="inMax" maxlength="10" data-qa="in-maxlength" placeholder="10 chars max"></div>
+            </div>
+
+            <div class="field" style="margin-top:6px"><label for="inArea">Textarea</label>
+              <textarea class="textarea" id="inArea" name="areaField" data-testid="in-textarea" data-qa="in-textarea" placeholder="Multi-line text…"></textarea></div>
+
+            <div class="field" style="margin-bottom:0">
+              <span class="label">Live echo of every field above</span>
+              <div class="mono tiny card-pad" style="background:var(--surface-2);border-radius:var(--r)" data-qa="input-echo">—</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =================================================== 03 SELECTS -->
+        <section class="card pg-sec" id="selects">
+          <div class="card-head"><h3><span class="n" style="display:inline-grid;vertical-align:-5px">03</span> Selects &amp; dropdowns</h3></div>
+          <div class="card-pad">
+            <div class="demo">
+              <div class="field"><label for="selSingle">Native single select</label>
+                <select class="select" id="selSingle" name="singleSelect" data-testid="sel-single" data-qa="sel-single">
+                  <option value="">Choose one…</option>
+                  <option value="alpha">Alpha</option><option value="bravo">Bravo</option>
+                  <option value="charlie">Charlie</option><option value="delta" disabled>Delta (disabled)</option>
+                </select></div>
+
+              <div class="field"><label for="selGroup">Grouped select</label>
+                <select class="select" id="selGroup" name="groupSelect" data-qa="sel-grouped">
+                  <optgroup label="Audio"><option>Headphones</option><option>Speakers</option></optgroup>
+                  <optgroup label="Desk"><option>Keyboards</option><option>Lamps</option></optgroup>
+                </select></div>
+
+              <div class="field"><label for="selMulti">Multi select <span class="muted tiny">(ctrl/cmd-click)</span></label>
+                <select class="select" id="selMulti" name="multiSelect" multiple size="5" data-testid="sel-multi" data-qa="sel-multi">
+                  <option>Red</option><option>Green</option><option>Blue</option>
+                  <option>Violet</option><option>Teal</option><option>Amber</option>
+                </select>
+                <div class="hint">Selected: <b data-qa="multi-out">none</b></div></div>
+
+              <div class="field"><label id="ddLbl2">Custom listbox (div-based)</label>
+                <div class="dd" data-qa="pg-dd">
+                  <button type="button" class="dd-toggle" id="pgDdToggle" data-testid="pg-dd-toggle"
+                          data-qa="pg-dd-toggle" aria-expanded="false" aria-haspopup="listbox" aria-labelledby="ddLbl2">
+                    <span data-qa="pg-dd-value">Pick a region</span><span aria-hidden="true">▾</span>
+                  </button>
+                  <ul class="dd-list" role="listbox" data-qa="pg-dd-list" hidden>
+                    <li class="dd-option" role="option" data-qa="pg-dd-emea">EMEA</li>
+                    <li class="dd-option" role="option" data-qa="pg-dd-amer">Americas</li>
+                    <li class="dd-option" role="option" data-qa="pg-dd-apac">APAC</li>
+                    <li class="dd-option" role="option" data-qa="pg-dd-latam">LATAM</li>
+                  </ul>
+                </div></div>
+
+              <div class="field"><label for="acInput">Type-ahead autocomplete</label>
+                <div class="ac" data-qa="pg-ac">
+                  <input class="input" id="acInput" name="country" role="combobox" aria-expanded="false"
+                         aria-controls="acList" autocomplete="off" data-testid="pg-ac-input"
+                         data-qa="pg-ac-input" placeholder="Start typing a country…">
+                  <ul class="ac-list" id="acList" role="listbox" data-qa="pg-ac-list" hidden></ul>
+                </div>
+                <div class="hint">Chosen: <b data-qa="pg-ac-value">none</b></div></div>
+
+              <div class="field"><label for="selDependent">Dependent select</label>
+                <select class="select" id="selDependent" name="parentSelect" data-qa="sel-parent">
+                  <option value="">Choose a category…</option>
+                  <option value="audio">Audio</option><option value="desk">Desk</option><option value="power">Power</option>
+                </select>
+                <div style="height:10px"></div>
+                <select class="select" id="selChild" name="childSelect" data-qa="sel-child" disabled>
+                  <option>Pick a category first</option>
+                </select></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =================================================== 04 CHOICES -->
+        <section class="card pg-sec" id="choices">
+          <div class="card-head"><h3><span class="n" style="display:inline-grid;vertical-align:-5px">04</span> Checkboxes, radios, switches</h3></div>
+          <div class="card-pad">
+            <div class="demo">
+              <div>
+                <span class="label">Checkboxes</span>
+                <label class="check"><input type="checkbox" name="cbA" data-testid="cb-a" data-qa="cb-a"><span>Unchecked by default</span></label>
+                <label class="check"><input type="checkbox" name="cbB" checked data-qa="cb-b"><span>Checked by default</span></label>
+                <label class="check"><input type="checkbox" name="cbC" disabled data-qa="cb-disabled"><span>Disabled</span></label>
+                <label class="check"><input type="checkbox" name="cbD" data-qa="cb-indeterminate"><span>Indeterminate (set by script)</span></label>
+                <div class="hint">Checked: <b data-qa="cb-out">cbB</b></div>
+              </div>
+              <div>
+                <span class="label">Radio group</span>
+                <label class="radio"><input type="radio" name="plan" value="free" checked data-qa="rd-free"><span>Free</span></label>
+                <label class="radio"><input type="radio" name="plan" value="pro" data-testid="rd-pro" data-qa="rd-pro"><span>Pro</span></label>
+                <label class="radio"><input type="radio" name="plan" value="team" data-qa="rd-team"><span>Team</span></label>
+                <label class="radio"><input type="radio" name="plan" value="ent" disabled data-qa="rd-disabled"><span>Enterprise (disabled)</span></label>
+                <div class="hint">Selected: <b data-qa="rd-out">free</b></div>
+              </div>
+              <div>
+                <span class="label">Switches</span>
+                <label class="switch" style="display:flex;margin-bottom:12px"><input type="checkbox" data-qa="sw-a"><span class="track"></span><span>Beta features</span></label>
+                <label class="switch" style="display:flex;margin-bottom:12px"><input type="checkbox" checked data-qa="sw-b"><span class="track"></span><span>Email receipts</span></label>
+                <label class="switch" style="display:flex"><input type="checkbox" disabled data-qa="sw-disabled"><span class="track"></span><span>Locked setting</span></label>
+              </div>
+            </div>
+
+            <hr>
+            <span class="label">Select-all pattern</span>
+            <label class="check"><input type="checkbox" data-qa="sa-all"><span><b>Select all</b></span></label>
+            <div style="padding-left:24px">
+              <label class="check"><input type="checkbox" class="sa-child" data-qa="sa-1"><span>Option one</span></label>
+              <label class="check"><input type="checkbox" class="sa-child" data-qa="sa-2"><span>Option two</span></label>
+              <label class="check"><input type="checkbox" class="sa-child" data-qa="sa-3"><span>Option three</span></label>
+            </div>
+          </div>
+        </section>
+
+        <!-- =================================================== 05 BUTTONS -->
+        <section class="card pg-sec" id="buttons">
+          <div class="card-head"><h3><span class="n" style="display:inline-grid;vertical-align:-5px">05</span> Buttons &amp; states</h3></div>
+          <div class="card-pad">
+            <div class="row" style="margin-bottom:16px">
+              <button class="btn" data-testid="btn-primary" data-qa="btn-primary">Primary</button>
+              <button class="btn btn-ghost" data-qa="btn-ghost">Secondary</button>
+              <button class="btn btn-soft" data-qa="btn-soft">Soft</button>
+              <button class="btn btn-danger" data-qa="btn-danger">Danger</button>
+              <button class="btn" disabled data-qa="btn-disabled">Permanently disabled</button>
+            </div>
+
+            <div class="demo">
+              <div class="card card-pad" style="box-shadow:none">
+                <b>Becomes enabled after 3 s</b>
+                <div class="tiny muted" style="margin-bottom:10px">Classic explicit-wait target.</div>
+                <button class="btn btn-block" disabled data-testid="btn-delayed" data-qa="btn-delayed">Waiting… <span data-qa="btn-delayed-count">3</span></button>
+              </div>
+              <div class="card card-pad" style="box-shadow:none">
+                <b>Loading state</b>
+                <div class="tiny muted" style="margin-bottom:10px">Spins for 2 s, then shows a result.</div>
+                <button class="btn btn-block" data-qa="btn-loading">Run job</button>
+                <div class="ok-text hidden" data-qa="btn-loading-result">Job finished ✓</div>
+              </div>
+              <div class="card card-pad" style="box-shadow:none">
+                <b>Toggle button</b>
+                <div class="tiny muted" style="margin-bottom:10px">Flips <code>aria-pressed</code> and its label.</div>
+                <button class="btn btn-ghost btn-block" aria-pressed="false" data-qa="btn-toggle">Follow</button>
+              </div>
+              <div class="card card-pad" style="box-shadow:none">
+                <b>Counter</b>
+                <div class="tiny muted" style="margin-bottom:10px">Click-count assertion target.</div>
+                <button class="btn btn-block" data-qa="btn-counter">Clicked <b data-qa="counter-out">0</b> times</button>
+              </div>
+              <div class="card card-pad" style="box-shadow:none">
+                <b>Moves on click</b>
+                <div class="tiny muted" style="margin-bottom:10px">Jumps to a new position inside its box.</div>
+                <div style="position:relative;height:60px" data-qa="jumpy-box">
+                  <button class="btn btn-sm" style="position:absolute;left:0;top:0" data-qa="btn-jumpy">Catch me</button>
+                </div>
+              </div>
+              <div class="card card-pad" style="box-shadow:none">
+                <b>Relabels itself</b>
+                <div class="tiny muted" style="margin-bottom:10px">Text-based locators break here.</div>
+                <button class="btn btn-ghost btn-block" data-qa="btn-relabel">Submit</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================================================== 06 SHADOW -->
+        <section class="card pg-sec" id="shadow">
+          <div class="card-head"><h3><span class="n" style="display:inline-grid;vertical-align:-5px">06</span> Shadow DOM</h3>
+            <span class="badge badge-stock">6 components</span></div>
+          <div class="card-pad">
+            <div class="demo">
+              <div>
+                <b>Open shadow root — stepper</b>
+                <div class="tiny muted" style="margin:4px 0 10px">
+                  <span class="locator">nc-qty >>> [data-qa="qty-input"]</span></div>
+                <nc-qty data-qa="pg-qty" value="2" min="1" max="20"></nc-qty>
+                <div class="hint">Host value: <b data-qa="pg-qty-out">2</b></div>
+              </div>
+              <div>
+                <b>Open shadow root — secure field</b>
+                <div class="tiny muted" style="margin:4px 0 10px">
+                  <span class="locator">nc-secure-field >>> [data-qa="secure-input"]</span></div>
+                <nc-secure-field data-qa="pg-secure" label="API token" field="apiToken" placeholder="sk-…"></nc-secure-field>
+              </div>
+            </div>
+
+            <hr>
+            <b>Nested shadow roots — two pierces deep</b>
+            <div class="tiny muted" style="margin:4px 0 10px">
+              <span class="locator">nc-address-card >>> nc-secure-field >>> [data-qa="secure-input"]</span></div>
+            <nc-address-card data-qa="pg-address-card"></nc-address-card>
+
+            <hr>
+            <div class="demo">
+              <div>
+                <b>Slotted light DOM</b>
+                <div class="tiny muted" style="margin:4px 0 10px">The button is in the main document, rendered through a <code>&lt;slot&gt;</code>.</div>
+                <nc-slot-card heading="Projected content" data-qa="pg-slot-card">
+                  <input class="input" placeholder="Slotted input — normal DOM query works" data-qa="pg-slotted-input">
+                  <div style="height:10px"></div>
+                  <button class="btn btn-sm" data-qa="pg-slotted-button">Slotted button</button>
+                </nc-slot-card>
+              </div>
+              <div>
+                <b>Closed shadow root</b>
+                <div class="tiny muted" style="margin:4px 0 10px">Unreachable on purpose — expect a fast, explicit failure.</div>
+                <nc-locked-box data-qa="pg-locked-box"></nc-locked-box>
+              </div>
+            </div>
+
+            <hr>
+            <b>Review widget in shadow DOM</b>
+            <div class="tiny muted" style="margin:4px 0 10px">Rating buttons, two text fields and a submit, all behind one shadow boundary.</div>
+            <nc-review-widget data-qa="pg-review-widget"></nc-review-widget>
+          </div>
+        </section>
+
+        <!-- ==================================================== 07 FRAMES -->
+        <section class="card pg-sec" id="frames">
+          <div class="card-head"><h3><span class="n" style="display:inline-grid;vertical-align:-5px">07</span> Iframes</h3>
+            <span class="badge badge-new">incl. nested</span></div>
+          <div class="card-pad">
+            <p class="muted">All frames are same-origin, so you can switch into them and query normally.
+              The second box is a frame <b>inside</b> a frame.</p>
+
+            <div class="iframe-box" style="margin-bottom:20px">
+              <div class="iframe-label"><span>single frame · newsletter form</span><span class="locator">#pgNewsletterFrame</span></div>
+              <iframe id="pgNewsletterFrame" name="pgNewsletterFrame" title="Newsletter form"
+                      data-qa="pg-iframe-newsletter" src="frames/newsletter-frame.html" height="340"></iframe>
+            </div>
+
+            <div class="iframe-box" style="margin-bottom:20px">
+              <div class="iframe-label"><span>nested · depth 1 → depth 2</span><span class="locator">#nestedOuterFrame → #innerFrame</span></div>
+              <iframe id="nestedOuterFrame" name="nestedOuterFrame" title="Nested frames"
+                      data-qa="pg-iframe-nested" src="frames/nested-outer.html" height="560"></iframe>
+            </div>
+
+            <div class="iframe-box">
+              <div class="iframe-label"><span>payment frame (same one the checkout uses)</span><span class="locator">#pgPaymentFrame</span></div>
+              <iframe id="pgPaymentFrame" name="pgPaymentFrame" title="Payment form"
+                      data-qa="pg-iframe-payment" src="frames/payment-frame.html" height="700"></iframe>
+            </div>
+
+            <div class="note" style="margin-top:16px">
+              Messages posted from any frame land here:
+              <b class="mono" data-qa="frame-messages">waiting…</b>
+            </div>
+          </div>
+        </section>
+
+        <!-- =================================================== 08 UPLOADS -->
+        <section class="card pg-sec" id="uploads">
+          <div class="card-head"><h3><span class="n" style="display:inline-grid;vertical-align:-5px">08</span> File uploads</h3></div>
+          <div class="card-pad">
+            <div class="demo">
+              <div class="field">
+                <label for="upSingle">Plain visible input</label>
+                <input class="input" type="file" id="upSingle" name="singleFile"
+                       data-testid="up-single" data-qa="up-single">
+                <div class="hint" data-qa="up-single-out">No file chosen</div>
+              </div>
+              <div class="field">
+                <label for="upMulti">Multiple files</label>
+                <input class="input" type="file" id="upMulti" name="multiFile" multiple
+                       data-testid="up-multi" data-qa="up-multi">
+                <div class="hint" data-qa="up-multi-out">0 files</div>
+              </div>
+              <div class="field">
+                <label for="upImage">Images only, with preview</label>
+                <input class="input" type="file" id="upImage" name="imageFile" accept="image/*" data-qa="up-image">
+                <div style="margin-top:10px" data-qa="up-image-preview"></div>
+              </div>
+              <div class="field">
+                <span class="label">Hidden input behind a styled button</span>
+                <input type="file" id="upHidden" name="hiddenFile" class="sr-only" data-qa="up-hidden">
+                <button class="btn btn-ghost" type="button" data-qa="up-hidden-trigger">Browse…</button>
+                <div class="hint" data-qa="up-hidden-out">No file chosen</div>
+              </div>
+            </div>
+
+            <div class="field" style="margin-top:8px">
+              <span class="label">Drag-and-drop zone (also clickable)</span>
+              <div class="dropzone" data-testid="pg-dropzone" data-qa="pg-dropzone" role="button" tabindex="0">
+                <div class="dz-icon">⬆</div>
+                <b data-qa="pg-dz-title">Drop files here</b>
+                <div class="tiny muted">or click to open the picker</div>
+              </div>
+              <input type="file" multiple class="sr-only" data-qa="pg-dz-input">
+              <ul class="file-list" data-qa="pg-dz-list"></ul>
+            </div>
+
+            <div class="field" style="margin-bottom:0">
+              <span class="label">Simulated upload with a progress bar</span>
+              <button class="btn btn-sm" data-qa="up-progress-start">Start upload</button>
+              <div class="progress" style="margin-top:10px"><i data-qa="up-progress-bar" style="width:0%"></i></div>
+              <div class="hint"><b data-qa="up-progress-out">0%</b> — reaches 100% in about 3 s</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================================================== 09 TIMING -->
+        <section class="card pg-sec" id="timing">
+          <div class="card-head"><h3><span class="n" style="display:inline-grid;vertical-align:-5px">09</span> Dynamic content &amp; timing</h3></div>
+          <div class="card-pad">
+            <div class="demo">
+              <div class="card card-pad" style="box-shadow:none">
+                <b>Appears after 2 s</b>
+                <div class="tiny muted" style="margin-bottom:10px">Starts as a skeleton.</div>
+                <button class="btn btn-sm" data-qa="t-appear-start">Load</button>
+                <div style="margin-top:10px" data-qa="t-appear-slot">
+                  <div class="skeleton" style="height:16px;width:70%"></div>
+                </div>
+              </div>
+              <div class="card card-pad" style="box-shadow:none">
+                <b>Disappears after 3 s</b>
+                <div class="tiny muted" style="margin-bottom:10px">Invisibility / staleness target.</div>
+                <button class="btn btn-sm" data-qa="t-vanish-start">Show banner</button>
+                <div class="alert alert-warn hidden" style="margin-top:10px" data-qa="t-vanish">
+                  This banner removes itself in 3 seconds.</div>
+              </div>
+              <div class="card card-pad" style="box-shadow:none">
+                <b>Text changes every second</b>
+                <div class="tiny muted" style="margin-bottom:10px">Polling / retry-assertion target.</div>
+                <div class="mono" data-qa="t-ticker">—</div>
+                <button class="btn btn-sm btn-ghost" style="margin-top:8px" data-qa="t-ticker-toggle">Start</button>
+              </div>
+              <div class="card card-pad" style="box-shadow:none">
+                <b>Element is replaced (stale reference)</b>
+                <div class="tiny muted" style="margin-bottom:10px">The node is destroyed and rebuilt.</div>
+                <div data-qa="t-stale-host"><button class="btn btn-sm" data-qa="t-stale-btn">Rebuild me</button></div>
+                <div class="hint">Rebuilt <b data-qa="t-stale-count">0</b> times</div>
+              </div>
+              <div class="card card-pad" style="box-shadow:none">
+                <b>Random id every load</b>
+                <div class="tiny muted" style="margin-bottom:10px">Even with Chaos off.</div>
+                <input class="input" data-qa="t-random-id" placeholder="id changes on refresh">
+                <div class="hint">Current id: <b class="mono" data-qa="t-random-id-out">—</b></div>
+              </div>
+              <div class="card card-pad" style="box-shadow:none">
+                <b>Attribute flips</b>
+                <div class="tiny muted" style="margin-bottom:10px">Watch <code>data-state</code>.</div>
+                <div class="badge" data-state="idle" data-qa="t-state-badge">idle</div>
+                <button class="btn btn-sm btn-ghost" style="margin-top:10px;display:block" data-qa="t-state-cycle">Cycle state</button>
+              </div>
+            </div>
+
+            <hr>
+            <b>Infinite scroll</b>
+            <div class="tiny muted" style="margin-bottom:10px">Loads 8 more rows each time you reach the bottom of the box.</div>
+            <div class="scrollbox" data-qa="t-scrollbox">
+              <div data-qa="t-scroll-list"></div>
+              <div class="center tiny muted" data-qa="t-scroll-status">scroll down…</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================================================== 10 TABLES -->
+        <section class="card pg-sec" id="tables">
+          <div class="card-head"><h3><span class="n" style="display:inline-grid;vertical-align:-5px">10</span> Tables</h3></div>
+          <div class="card-pad">
+            <div class="row" style="margin-bottom:14px">
+              <input class="input" style="max-width:240px" placeholder="Filter rows…" data-qa="tbl-filter">
+              <select class="select" style="max-width:150px" data-qa="tbl-pagesize">
+                <option value="5">5 per page</option><option value="10">10 per page</option><option value="25">25 per page</option>
+              </select>
+              <span class="tiny muted" style="margin-left:auto">Showing <b data-qa="tbl-range">—</b> of <b data-qa="tbl-total">—</b></span>
+            </div>
+
+            <div class="table-wrap">
+              <table class="tbl" data-testid="pg-table" data-qa="pg-table">
+                <thead><tr>
+                  <th style="width:42px"><input type="checkbox" data-qa="tbl-select-all" aria-label="Select all"></th>
+                  <th class="sortable" data-k="id"     data-qa="tbl-th-id">ID</th>
+                  <th class="sortable" data-k="name"   data-qa="tbl-th-name">Customer</th>
+                  <th class="sortable" data-k="city"   data-qa="tbl-th-city">City</th>
+                  <th class="sortable" data-k="status" data-qa="tbl-th-status">Status</th>
+                  <th class="sortable num" data-k="amount" data-qa="tbl-th-amount">Amount</th>
+                  <th style="width:120px">Actions</th>
+                </tr></thead>
+                <tbody data-qa="tbl-body"></tbody>
+              </table>
+            </div>
+
+            <div class="row" style="margin-top:14px">
+              <div class="pager" data-qa="tbl-pager"></div>
+              <span class="tiny muted" style="margin-left:auto"><b data-qa="tbl-selected">0</b> rows selected</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- =================================================== 11 DIALOGS -->
+        <section class="card pg-sec" id="dialogs">
+          <div class="card-head"><h3><span class="n" style="display:inline-grid;vertical-align:-5px">11</span> Dialogs, alerts &amp; toasts</h3></div>
+          <div class="card-pad">
+            <p class="muted">The first three are genuine browser-level dialogs — your driver has to accept
+              or dismiss them, not click an element.</p>
+            <div class="row" style="margin-bottom:14px">
+              <button class="btn btn-ghost" data-testid="dlg-alert"   data-qa="dlg-alert">window.alert()</button>
+              <button class="btn btn-ghost" data-testid="dlg-confirm" data-qa="dlg-confirm">window.confirm()</button>
+              <button class="btn btn-ghost" data-testid="dlg-prompt"  data-qa="dlg-prompt">window.prompt()</button>
+              <button class="btn btn-ghost" data-qa="dlg-delayed">alert() after 2 s</button>
+            </div>
+            <div class="hint" style="margin-bottom:18px">Last dialog result: <b class="mono" data-qa="dlg-result">—</b></div>
+
+            <div class="row">
+              <button class="btn" data-qa="dlg-modal">Custom modal</button>
+              <button class="btn btn-ghost" data-qa="dlg-drawer">Side drawer</button>
+              <button class="btn btn-ghost" data-qa="dlg-toast-ok">Success toast</button>
+              <button class="btn btn-ghost" data-qa="dlg-toast-err">Error toast</button>
+              <button class="btn btn-ghost" data-qa="dlg-native">&lt;dialog&gt; element</button>
+            </div>
+
+            <dialog data-qa="native-dialog" style="border:0;border-radius:18px;padding:24px;box-shadow:var(--sh-pop);max-width:420px">
+              <h3 style="margin-bottom:6px">Native &lt;dialog&gt;</h3>
+              <p class="muted">Rendered in the browser's top layer, outside normal stacking context.</p>
+              <div class="field"><label for="ndInput">Say something</label>
+                <input class="input" id="ndInput" data-qa="native-dialog-input"></div>
+              <div class="row row-end">
+                <button class="btn btn-ghost" data-qa="native-dialog-close">Close</button>
+                <button class="btn" data-qa="native-dialog-ok">OK</button>
+              </div>
+            </dialog>
+          </div>
+        </section>
+
+        <!-- ===================================================== 12 MOUSE -->
+        <section class="card pg-sec" id="mouse">
+          <div class="card-head"><h3><span class="n" style="display:inline-grid;vertical-align:-5px">12</span> Mouse actions</h3></div>
+          <div class="card-pad">
+            <div class="demo">
+              <div class="card card-pad" style="box-shadow:none">
+                <b>Hover menu</b>
+                <div class="tiny muted" style="margin-bottom:10px">Items exist only while hovered.</div>
+                <div class="has-menu" style="display:inline-block" data-qa="hover-root">
+                  <button class="btn btn-ghost" data-qa="hover-trigger">Hover me ▾</button>
+                  <div class="menu-panel" data-qa="hover-panel">
+                    <a href="#mouse" data-qa="hover-item-1">First item</a>
+                    <a href="#mouse" data-qa="hover-item-2">Second item</a>
+                    <a href="#mouse" data-qa="hover-item-3">Third item</a>
+                  </div>
+                </div>
+                <div class="hint">Clicked: <b data-qa="hover-out">none</b></div>
+              </div>
+
+              <div class="card card-pad" style="box-shadow:none">
+                <b>Double-click &amp; right-click</b>
+                <div class="tiny muted" style="margin-bottom:10px">Separate handlers for each.</div>
+                <button class="btn btn-ghost btn-block" data-qa="dbl-target">Double-click me</button>
+                <div style="height:8px"></div>
+                <button class="btn btn-ghost btn-block" data-qa="ctx-target">Right-click me</button>
+                <div class="hint">Last: <b data-qa="click-out">none</b></div>
+              </div>
+
+              <div class="card card-pad" style="box-shadow:none">
+                <b>Slider to an exact value</b>
+                <div class="tiny muted" style="margin-bottom:10px">Drag or arrow-key to 77.</div>
+                <input type="range" min="0" max="100" value="20" data-qa="drag-slider">
+                <div class="hint">Value: <b data-qa="drag-slider-out">20</b>
+                  <span class="badge badge-new hidden" data-qa="drag-slider-hit">target hit</span></div>
+              </div>
+            </div>
+
+            <hr>
+            <b>Drag and drop</b>
+            <div class="tiny muted" style="margin-bottom:12px">HTML5 drag events — move chips between the two columns.</div>
+            <div class="grid-2" style="gap:16px">
+              <div>
+                <div class="label">Backlog</div>
+                <div class="dnd-col" data-qa="dnd-source">
+                  <div class="dnd-chip" draggable="true" data-qa="dnd-chip-1">Write test plan</div>
+                  <div class="dnd-chip" draggable="true" data-qa="dnd-chip-2">Record happy path</div>
+                  <div class="dnd-chip" draggable="true" data-qa="dnd-chip-3">Enable chaos mode</div>
+                </div>
+              </div>
+              <div>
+                <div class="label">Done</div>
+                <div class="dnd-col" data-qa="dnd-target"></div>
+              </div>
+            </div>
+            <div class="hint">Items in Done: <b data-qa="dnd-count">0</b></div>
+          </div>
+        </section>
+
+        <!-- ================================================== 13 KEYBOARD -->
+        <section class="card pg-sec" id="keyboard">
+          <div class="card-head"><h3><span class="n" style="display:inline-grid;vertical-align:-5px">13</span> Keyboard</h3></div>
+          <div class="card-pad">
+            <div class="demo">
+              <div class="field">
+                <label for="kbCapture">Key capture</label>
+                <input class="input" id="kbCapture" data-qa="kb-capture" placeholder="Press any key here">
+                <div class="hint">Last key: <b class="mono" data-qa="kb-last">—</b> · modifiers:
+                  <b class="mono" data-qa="kb-mods">—</b></div>
+              </div>
+              <div class="field">
+                <label for="kbEnter">Submit on Enter</label>
+                <input class="input" id="kbEnter" data-qa="kb-enter" placeholder="Type and press Enter">
+                <div class="ok-text hidden" data-qa="kb-enter-out">Submitted ✓</div>
+              </div>
+              <div class="field">
+                <span class="label">Tab order (deliberately scrambled)</span>
+                <div class="row">
+                  <input class="input" style="max-width:90px" tabindex="3" data-qa="kb-tab-3" placeholder="3rd">
+                  <input class="input" style="max-width:90px" tabindex="1" data-qa="kb-tab-1" placeholder="1st">
+                  <input class="input" style="max-width:90px" tabindex="2" data-qa="kb-tab-2" placeholder="2nd">
+                </div>
+                <div class="hint">tabindex is 3 / 1 / 2 left to right.</div>
+              </div>
+            </div>
+            <div class="note">
+              Shortcut target: press <span class="kbd">Shift</span> + <span class="kbd">K</span> anywhere on
+              this page to raise a toast. Last fired: <b data-qa="kb-shortcut-out">never</b>.
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================================================== 14 VERIFY -->
+        <section class="card pg-sec" id="verify">
+          <div class="card-head"><h3><span class="n" style="display:inline-grid;vertical-align:-5px">14</span> Verification targets</h3></div>
+          <div class="card-pad">
+            <table class="lt" data-qa="verify-table">
+              <thead><tr><th>What to assert</th><th>Element</th><th>Expected</th></tr></thead>
+              <tbody>
+                <tr><td>Static text</td><td><span class="locator">[data-qa="v-static"]</span></td>
+                    <td><b data-qa="v-static">NovaCart QA Lab</b></td></tr>
+                <tr><td>Exact number</td><td><span class="locator">[data-qa="v-number"]</span></td>
+                    <td><b data-qa="v-number">42</b></td></tr>
+                <tr><td>Formatted currency</td><td><span class="locator">[data-qa="v-price"]</span></td>
+                    <td><b data-qa="v-price">$1,249.99</b></td></tr>
+                <tr><td>Attribute value</td><td><span class="locator">[data-qa="v-attr"]</span></td>
+                    <td><span data-qa="v-attr" data-flavour="vanilla" title="tooltip text">read <code>data-flavour</code> = vanilla</span></td></tr>
+                <tr><td>CSS state class</td><td><span class="locator">[data-qa="v-class"]</span></td>
+                    <td><span class="badge badge-new" data-qa="v-class">has class <code>badge-new</code></span></td></tr>
+                <tr><td>Hidden element</td><td><span class="locator">[data-qa="v-hidden"]</span></td>
+                    <td><span class="hidden" data-qa="v-hidden">present in DOM, not visible</span>
+                        <i class="muted">should not be visible</i></td></tr>
+                <tr><td>Tooltip on hover</td><td><span class="locator">[data-qa="v-tooltip"]</span></td>
+                    <td><span class="tip" data-qa="v-tooltip">hover me
+                        <span class="tip-body" data-qa="v-tooltip-body">Tooltip content: BRAVO-7</span></span></td></tr>
+                <tr><td>Element count</td><td><span class="locator">[data-qa^="v-item-"]</span></td>
+                    <td><span data-qa="v-item-1">•</span> <span data-qa="v-item-2">•</span>
+                        <span data-qa="v-item-3">•</span> <span data-qa="v-item-4">•</span>
+                        <span data-qa="v-item-5">•</span> <i class="muted">exactly 5</i></td></tr>
+                <tr><td>Computed colour</td><td><span class="locator">[data-qa="v-color"]</span></td>
+                    <td><span data-qa="v-color" style="color:#e5484d;font-weight:700">rgb(229, 72, 77)</span></td></tr>
+                <tr><td>Disabled state</td><td><span class="locator">[data-qa="v-disabled"]</span></td>
+                    <td><button class="btn btn-sm" disabled data-qa="v-disabled">disabled</button></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ===================================================== 15 LINKS -->
+        <section class="card pg-sec" id="links">
+          <div class="card-head"><h3><span class="n" style="display:inline-grid;vertical-align:-5px">15</span> Links, tabs &amp; downloads</h3></div>
+          <div class="card-pad">
+            <div class="row">
+              <a class="btn btn-ghost" href="index.html" data-qa="lnk-same">Same tab</a>
+              <a class="btn btn-ghost" href="confirmation.html" target="_blank" rel="noopener" data-qa="lnk-newtab">New tab ↗</a>
+              <a class="btn btn-ghost" href="frames/payment-frame.html" target="_blank" rel="noopener" data-qa="lnk-frame-direct">Open a frame directly ↗</a>
+              <button class="btn btn-ghost" data-qa="lnk-window-open">window.open() popup</button>
+              <a class="btn btn-ghost" href="#chaos" data-qa="lnk-anchor">Anchor jump</a>
+              <a class="btn btn-ghost" href="does-not-exist.html" data-qa="lnk-broken">Broken link (404)</a>
+              <button class="btn btn-ghost" data-qa="lnk-download">Download sample.csv</button>
+            </div>
+            <div class="hint" style="margin-top:12px">Popups opened in this session: <b data-qa="popup-count">0</b></div>
+          </div>
+        </section>
+
+        <!-- ================================================== 16 LOCATORS -->
+        <section class="card pg-sec" id="locators">
+          <div class="card-head"><h3><span class="n" style="display:inline-grid;vertical-align:-5px">16</span> Locator guide</h3></div>
+          <div class="card-pad">
+            <p class="muted">What survives Chaos Mode and what does not.</p>
+            <table class="lt" data-qa="locator-table">
+              <thead><tr><th>Strategy</th><th>Example</th><th>Survives chaos?</th></tr></thead>
+              <tbody>
+                <tr><td>data-qa attribute</td><td><span class="locator">[data-qa="pdp-add-to-cart"]</span></td><td><b style="color:#00765f">always</b> — ground truth</td></tr>
+                <tr><td>id</td><td><span class="locator">#addToCart</span></td><td><b style="color:#b9353a">no</b> — replaced at every level, and decoys steal the old value at heavy</td></tr>
+                <tr><td>class</td><td><span class="locator">.btn.btn-lg</span></td><td><b style="color:#9a5a00">partly</b> — style classes stay, order and extras change</td></tr>
+                <tr><td>name</td><td><span class="locator">[name="firstName"]</span></td><td><b style="color:#b9353a">no</b> — randomised from medium up</td></tr>
+                <tr><td>data-testid</td><td><span class="locator">[data-testid="pdp-add-to-cart"]</span></td><td><b style="color:#b9353a">no</b> — stripped from medium up</td></tr>
+                <tr><td>Visible text</td><td><span class="locator">text=Add to cart</span></td><td><b style="color:#b9353a">no</b> — swapped for a synonym from medium up</td></tr>
+                <tr><td>Absolute XPath</td><td><span class="locator">/html/body/div[2]/main/div[3]/button</span></td><td><b style="color:#b9353a">no</b> — wrappers and reordering break it at heavy</td></tr>
+                <tr><td>Relative XPath on a stable anchor</td><td><span class="locator">//*[@data-qa="cart-table"]//button[@data-qa]</span></td><td><b style="color:#00765f">yes</b></td></tr>
+                <tr><td>ARIA role + accessible name</td><td><span class="locator">role=button[name="Quantity"]</span></td><td><b style="color:#9a5a00">partly</b> — aria-labels on known phrases are rotated too</td></tr>
+              </tbody>
+            </table>
+
+            <div class="note" style="margin-top:16px">
+              <b>Recovery attributes.</b> When a node is mutated, the previous value is kept so you can
+              score a heal automatically: <span class="locator">data-original-id</span>,
+              <span class="locator">data-original-name</span>, <span class="locator">data-was-testid</span>,
+              <span class="locator">data-original-text</span>. Compare what your engine healed to against
+              these and you get a pass/fail without a human in the loop.
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- context menu -->
+<div class="ctx-menu" data-qa="ctx-menu" hidden>
+  <button data-qa="ctx-open">Open</button>
+  <button data-qa="ctx-duplicate">Duplicate</button>
+  <button data-qa="ctx-delete">Delete</button>
+</div>
+
+<!-- side drawer -->
+<div class="drawer-backdrop" data-qa="pg-drawer-backdrop" hidden></div>
+<aside class="drawer" data-qa="pg-drawer" hidden aria-label="Demo drawer">
+  <div class="card-head"><h3>Side drawer</h3>
+    <button class="btn btn-ghost btn-sm" data-qa="pg-drawer-close">✕</button></div>
+  <div class="card-pad">
+    <p class="muted">Slides in from the right, over a backdrop.</p>
+    <div class="field"><label for="drwName">Name</label>
+      <input class="input" id="drwName" data-qa="pg-drawer-input"></div>
+    <button class="btn" data-qa="pg-drawer-save">Save</button>
+  </div>
+</aside>
+
+<div id="site-footer"></div>
+
+<script src="assets/js/data.js"></script>
+<script src="assets/js/components.js"></script>
+<script src="assets/js/app.js"></script>
+<script src="assets/js/playground.js"></script>
+</body>
+</html>

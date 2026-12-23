@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Outer frame (depth 1)</title>
+<link rel="stylesheet" href="../assets/css/styles.css">
+<style>body{background:#eefaf7;padding:18px}</style>
+</head>
+<body>
+  <span class="badge badge-new" data-qa="outer-depth">depth 1 · #nestedOuterFrame</span>
+  <h3 style="margin:10px 0 4px" data-qa="outer-title">Outer frame</h3>
+  <p class="tiny muted" data-qa="outer-copy">This field belongs to the OUTER frame. The purple panel below is a second frame inside it.</p>
+
+  <div class="field">
+    <label for="outerNote">Outer frame note</label>
+    <input class="input" id="outerNote" name="outerNote" data-testid="outer-note"
+           data-qa="outer-note" placeholder="Type here at depth 1">
+  </div>
+
+  <div class="row" style="margin-bottom:14px">
+    <button class="btn btn-sm" data-qa="outer-echo">Echo to parent</button>
+    <span class="tiny muted" data-qa="outer-status">idle</span>
+  </div>
+
+  <div class="iframe-box">
+    <div class="iframe-label"><span>iframe inside an iframe</span><span class="locator">#innerFrame</span></div>
+    <iframe id="innerFrame" name="innerFrame" title="Inner frame" data-qa="iframe-inner"
+            src="nested-inner.html" height="300"></iframe>
+  </div>
+
+<script src="../assets/js/app.js"></script>
+<script>
+document.addEventListener("nc:ready", function () {
+  var qa = window.NC.qa;
+  qa("outer-echo").addEventListener("click", function () {
+    qa("outer-status").textContent = "echoed: " + (qa("outer-note").value || "(empty)");
+    parent.postMessage({ source: "novacart", type: "outer", value: qa("outer-note").value }, "*");
+  });
+  window.addEventListener("message", function (ev) {
+    var d = ev.data || {};
+    if (d.source === "novacart" && d.type === "inner") {
+      qa("outer-status").textContent = "inner frame reported: " + (d.ok ? "correct" : "wrong code");
+    }
+  });
+});
+</script>
+</body>
+</html>

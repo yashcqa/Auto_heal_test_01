@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inner frame (depth 2)</title>
+<link rel="stylesheet" href="../assets/css/styles.css">
+<style>body{background:#f3f0ff;padding:18px}</style>
+</head>
+<body>
+  <span class="badge badge-sale" data-qa="inner-depth">depth 2 · #innerFrame</span>
+  <h3 style="margin:10px 0 4px" data-qa="inner-title">Innermost frame</h3>
+  <p class="tiny muted" data-qa="inner-copy">
+    Reaching this input means two successive frame switches:
+    <span class="mono">#nestedOuterFrame → #innerFrame</span>.
+  </p>
+
+  <div class="field">
+    <label for="innerCode">Secret code</label>
+    <input class="input mono" id="innerCode" name="innerCode" data-testid="inner-code"
+           data-qa="inner-code" placeholder="type DEEP-42">
+  </div>
+
+  <div class="row">
+    <button class="btn" data-qa="inner-submit">Check code</button>
+    <button class="btn btn-ghost" data-qa="inner-ping">Ping grandparent</button>
+  </div>
+
+  <div class="alert alert-ok hidden" style="margin-top:14px" data-qa="inner-ok" role="status">
+    ✓ <span>Correct — you reached depth 2.</span>
+  </div>
+  <div class="alert alert-err hidden" style="margin-top:14px" data-qa="inner-bad" role="alert">
+    ✕ <span>Not the right code. It is <b class="mono">DEEP-42</b>.</span>
+  </div>
+
+<script src="../assets/js/app.js"></script>
+<script>
+document.addEventListener("nc:ready", function () {
+  var qa = window.NC.qa;
+  qa("inner-submit").addEventListener("click", function () {
+    var ok = qa("inner-code").value.trim().toUpperCase() === "DEEP-42";
+    qa("inner-ok").classList.toggle("hidden", !ok);
+    qa("inner-bad").classList.toggle("hidden", ok);
+    parent.postMessage({ source: "novacart", type: "inner", ok: ok }, "*");
+  });
+  qa("inner-ping").addEventListener("click", function () {
+    try { top.postMessage({ source: "novacart", type: "ping", from: "depth-2" }, "*"); } catch (e) {}
+  });
+});
+</script>
+</body>
+</html>

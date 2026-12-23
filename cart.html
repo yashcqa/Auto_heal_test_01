@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="en" data-page="cart" data-base="">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your cart — NovaCart</title>
+<link rel="icon" href="assets/img/placeholder.svg">
+<link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+<div id="site-header"></div>
+
+<section class="section">
+  <div class="wrap">
+    <div class="section-head spread">
+      <div>
+        <div class="eyebrow">Step 1 of 3</div>
+        <h2>Your cart</h2>
+      </div>
+      <div class="row">
+        <button class="btn btn-ghost btn-sm" data-qa="cart-seed">Fill with sample items</button>
+        <button class="btn btn-ghost btn-sm" data-qa="cart-clear">Empty cart</button>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div>
+        <!-- ======================================================= TABLE -->
+        <div class="card" data-qa="cart-card">
+          <div class="card-head">
+            <h3>Items <span class="badge" data-qa="cart-item-count">0</span></h3>
+            <span class="tiny muted">Quantities update totals live</span>
+          </div>
+
+          <div class="table-wrap">
+            <table class="tbl" id="cartTable" data-testid="cart-table" data-qa="cart-table">
+              <thead>
+                <tr>
+                  <th style="width:46px"><input type="checkbox" data-qa="cart-select-all" aria-label="Select all rows"></th>
+                  <th class="sortable" data-sort="name"  data-qa="th-name">Product</th>
+                  <th class="sortable num" data-sort="price" data-qa="th-price">Unit price</th>
+                  <th style="width:140px" data-qa="th-qty">Quantity</th>
+                  <th class="sortable num" data-sort="total" data-qa="th-total">Line total</th>
+                  <th style="width:52px"></th>
+                </tr>
+              </thead>
+              <tbody id="cartBody" data-qa="cart-body"></tbody>
+            </table>
+          </div>
+
+          <div class="card-pad" style="border-top:1px solid var(--line)" data-qa="cart-bulk-bar">
+            <div class="row">
+              <span class="tiny muted"><b data-qa="selected-count">0</b> selected</span>
+              <button class="btn btn-sm btn-ghost" data-qa="bulk-remove">Remove selected</button>
+              <button class="btn btn-sm btn-ghost" data-qa="bulk-save">Save selected for later</button>
+              <a class="btn btn-sm btn-soft" href="index.html" style="margin-left:auto" data-qa="continue-shopping">
+                ← Continue shopping</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- ================================================ GIFT OPTIONS -->
+        <div class="card card-pad" style="margin-top:20px">
+          <h3 style="font-size:16px">Gift options</h3>
+          <label class="check" data-qa="gift-wrap-label">
+            <input type="checkbox" id="giftWrap" name="giftWrap" data-testid="gift-wrap" data-qa="gift-wrap">
+            <span>Gift wrap this order (+$4.50)</span>
+          </label>
+          <div class="field hidden" data-qa="gift-message-field">
+            <label for="giftMessage">Gift message <span class="muted tiny">(max 120 characters)</span></label>
+            <textarea class="textarea" id="giftMessage" name="giftMessage" maxlength="120"
+                      data-testid="gift-message" data-qa="gift-message"
+                      placeholder="Happy birthday!"></textarea>
+            <div class="hint"><b data-qa="gift-chars">0</b>/120 characters</div>
+          </div>
+        </div>
+
+        <!-- ======================================== SAVED FOR LATER LIST -->
+        <div class="card card-pad" style="margin-top:20px" data-qa="saved-card">
+          <h3 style="font-size:16px">Saved for later <span class="badge" data-qa="saved-count">0</span></h3>
+          <div data-qa="saved-list" class="muted tiny">Nothing saved yet.</div>
+        </div>
+      </div>
+
+      <!-- ===================================================== SUMMARY -->
+      <aside class="sticky-side">
+        <div class="card card-pad">
+          <h3 style="font-size:16px">Order summary</h3>
+
+          <div class="field">
+            <label class="label" for="couponCode">Promo code</label>
+            <div class="row" style="flex-wrap:nowrap">
+              <input class="input mono" id="couponCode" name="coupon" placeholder="SAVE10"
+                     data-testid="coupon-input" data-qa="coupon-input" autocomplete="off" data-chaos-wrap>
+              <button class="btn" data-testid="coupon-apply" data-qa="coupon-apply">Apply</button>
+            </div>
+            <div class="error-text hidden" data-qa="coupon-error">That code is not valid</div>
+            <div class="ok-text hidden"    data-qa="coupon-success"></div>
+            <div class="hint">Valid codes: <span class="mono">SAVE10 · NOVA25 · FLAT15 · FREESHIP</span></div>
+          </div>
+
+          <div class="field">
+            <span class="label">Shipping method</span>
+            <label class="radio-card selected" data-qa="ship-standard-card">
+              <input type="radio" name="shipping" value="standard" checked data-qa="ship-standard">
+              <span><strong>Standard — free</strong><span class="tiny muted">3–5 working days</span></span>
+            </label>
+            <label class="radio-card" data-qa="ship-express-card">
+              <input type="radio" name="shipping" value="express" data-qa="ship-express">
+              <span><strong>Express — $12.00</strong><span class="tiny muted">Next working day</span></span>
+            </label>
+            <label class="radio-card" data-qa="ship-pickup-card">
+              <input type="radio" name="shipping" value="pickup" data-qa="ship-pickup">
+              <span><strong>Collect in store — free</strong><span class="tiny muted">Ready in 2 hours</span></span>
+            </label>
+          </div>
+
+          <hr>
+          <div class="totals">
+            <div class="line"><span>Subtotal</span>        <b data-qa="sum-subtotal">$0.00</b></div>
+            <div class="line"><span>Discount</span>        <b data-qa="sum-discount">−$0.00</b></div>
+            <div class="line"><span>Shipping</span>        <b data-qa="sum-shipping">$0.00</b></div>
+            <div class="line"><span>Gift wrap</span>       <b data-qa="sum-gift">$0.00</b></div>
+            <div class="line"><span>Tax (estimated 8%)</span><b data-qa="sum-tax">$0.00</b></div>
+            <div class="line grand"><span>Total</span>     <b data-testid="cart-total" data-qa="sum-total">$0.00</b></div>
+          </div>
+
+          <a class="btn btn-lg btn-block" href="checkout.html" style="margin-top:16px"
+             data-testid="go-to-checkout" data-qa="go-to-checkout" data-chaos-wrap>Proceed to checkout</a>
+          <div class="hint center" style="margin-top:8px">Secure demo checkout — no real payment is taken.</div>
+        </div>
+
+        <div class="note" style="margin-top:16px">
+          <b>Native dialog target:</b> “Empty cart” fires a real <code>window.confirm()</code>.
+          “Remove row” opens a custom in-page modal instead.
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<div id="site-footer"></div>
+
+<script src="assets/js/data.js"></script>
+<script src="assets/js/components.js"></script>
+<script src="assets/js/app.js"></script>
+<script>
+document.addEventListener("nc:ready", function () {
+  var NC = window.NC, qa = NC.qa, money = NC.money;
+  var coupon = null, sortKey = null, sortDir = 1, saved = [];
+
+  function rowHTML(l) {
+    return '' +
+      '<tr data-sku="' + l.sku + '" data-qa="cart-row-' + l.sku + '">' +
+      '  <td><input type="checkbox" class="rowcheck" data-qa="row-select-' + l.sku + '" aria-label="Select ' + NC.esc(l.name) + '"></td>' +
+      '  <td><div class="row" style="flex-wrap:nowrap">' +
+      '    <img src="' + l.img + '" alt="" style="width:54px;height:40px;object-fit:cover;border-radius:8px">' +
+      '    <div><b data-qa="row-name-' + l.sku + '">' + NC.esc(l.name) + "</b>" +
+      '      <div class="tiny muted mono">' + l.sku + " · " + l.catLabel + "</div></div></div></td>" +
+      '  <td class="num" data-qa="row-price-' + l.sku + '">' + money(l.price) + "</td>" +
+      '  <td><div class="stepper" data-qa="row-stepper-' + l.sku + '">' +
+      '        <button type="button" data-act="dec" data-qa="row-dec-' + l.sku + '" aria-label="Decrease">−</button>' +
+      '        <input type="number" value="' + l.qty + '" min="1" max="99" data-qa="row-qty-' + l.sku + '" aria-label="Quantity for ' + NC.esc(l.name) + '">' +
+      '        <button type="button" data-act="inc" data-qa="row-inc-' + l.sku + '" aria-label="Increase">+</button>' +
+      "      </div></td>" +
+      '  <td class="num"><b data-qa="row-total-' + l.sku + '">' + money(l.lineTotal) + "</b></td>" +
+      '  <td><button class="btn btn-ghost btn-icon" data-act="rm" data-qa="row-remove-' + l.sku + '" aria-label="Remove ' + NC.esc(l.name) + '">✕</button></td>' +
+      "</tr>";
+  }
+
+  function totals() {
+    var sub = NC.Cart.subtotal();
+    var ship = 0;
+    var method = (NC.checkedByName("shipping") || {}).value || "standard";
+    if (method === "express") ship = 12;
+    var disc = 0;
+    if (coupon) {
+      if (coupon.type === "pct")  disc = sub * coupon.value / 100;
+      if (coupon.type === "flat") disc = Math.min(coupon.value, sub);
+      if (coupon.type === "ship") ship = 0;
+    }
+    var gift = qa("gift-wrap").checked ? 4.5 : 0;
+    var tax = Math.max(0, (sub - disc)) * 0.08;
+    var total = Math.max(0, sub - disc) + ship + gift + tax;
+
+    qa("sum-subtotal").textContent = money(sub);
+    qa("sum-discount").textContent = "−" + money(disc);
+    qa("sum-shipping").textContent = money(ship);
+    qa("sum-gift").textContent     = money(gift);
+    qa("sum-tax").textContent      = money(tax);
+    qa("sum-total").textContent    = money(total);
+  }
+
+  function render() {
+    var lines = NC.Cart.lines();
+    if (sortKey) {
+      lines.sort(function (a, b) {
+        var va = sortKey === "name" ? a.name : sortKey === "price" ? a.price : a.lineTotal;
+        var vb = sortKey === "name" ? b.name : sortKey === "price" ? b.price : b.lineTotal;
+        return (va > vb ? 1 : va < vb ? -1 : 0) * sortDir;
+      });
+    }
+    var body = qa("cart-body");
+    body.innerHTML = lines.map(rowHTML).join("") ||
+      '<tr data-qa="cart-empty"><td colspan="6" class="center muted" style="padding:40px">' +
+      'Your cart is empty. <a href="index.html" data-qa="empty-shop-link">Browse the catalog →</a></td></tr>';
+    qa("cart-item-count").textContent = String(lines.length);
+    totals();
+    NC.chaosify(body);
+  }
+
+  /* -------------------------------------------------- row interactions */
+  qa("cart-body").addEventListener("click", async function (e) {
+    var btn = e.target.closest("button"); if (!btn) return;
+    var tr = btn.closest("tr"); var sku = tr && tr.dataset.sku; if (!sku) return;
+    var cur = (NC.Cart.read().find(function (i) { return i.sku === sku; }) || {}).qty || 1;
+
+    if (btn.dataset.act === "inc") NC.Cart.setQty(sku, cur + 1);
+    if (btn.dataset.act === "dec") NC.Cart.setQty(sku, cur - 1);
+    if (btn.dataset.act === "rm") {
+      var p = window.CATALOG.find(function (x) { return x.sku === sku; });
+      var ok = await NC.modal({
+        title: "Remove item?",
+        body: '<p class="muted">Remove <b>' + NC.esc(p.name) + "</b> from your cart?</p>",
+        ok: "Remove", cancel: "Keep it", danger: true
+      });
+      if (!ok) return;
+      NC.Cart.remove(sku);
+      NC.toast(p.name + " removed", "");
+    }
+    render();
+  });
+
+  qa("cart-body").addEventListener("change", function (e) {
+    if (e.target.type === "number") {
+      var sku = e.target.closest("tr").dataset.sku;
+      NC.Cart.setQty(sku, Number(e.target.value));
+      render();
+    }
+    if (e.target.classList.contains("rowcheck")) countSelected();
+  });
+
+  function countSelected() {
+    var n = NC.$$(".rowcheck:checked").length;
+    qa("selected-count").textContent = String(n);
+  }
+  qa("cart-select-all").addEventListener("change", function (e) {
+    NC.$$(".rowcheck").forEach(function (c) { c.checked = e.target.checked; });
+    countSelected();
+  });
+  qa("bulk-remove").addEventListener("click", function () {
+    var skus = NC.$$(".rowcheck:checked").map(function (c) { return c.closest("tr").dataset.sku; });
+    if (!skus.length) { NC.toast("Select at least one row", "err"); return; }
+    skus.forEach(NC.Cart.remove);
+    NC.toast(skus.length + " item(s) removed", "");
+    render(); countSelected();
+  });
+  qa("bulk-save").addEventListener("click", function () {
+    var skus = NC.$$(".rowcheck:checked").map(function (c) { return c.closest("tr").dataset.sku; });
+    if (!skus.length) { NC.toast("Select at least one row", "err"); return; }
+    skus.forEach(function (s) { if (saved.indexOf(s) < 0) saved.push(s); NC.Cart.remove(s); });
+    qa("saved-count").textContent = String(saved.length);
+    qa("saved-list").innerHTML = saved.map(function (s) {
+      var p = window.CATALOG.find(function (x) { return x.sku === s; });
+      return '<div class="file-item" data-qa="saved-' + s + '"><div class="file-thumb">💾</div>' +
+             '<div class="grow"><b>' + NC.esc(p.name) + "</b></div>" +
+             '<button class="btn btn-sm btn-soft" data-restore="' + s + '" data-qa="restore-' + s + '">Move to cart</button></div>';
+    }).join("");
+    render(); countSelected();
+  });
+  qa("saved-list").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-restore]"); if (!b) return;
+    var s = b.dataset.restore;
+    NC.Cart.add(s, 1);
+    saved = saved.filter(function (x) { return x !== s; });
+    qa("saved-count").textContent = String(saved.length);
+    b.closest(".file-item").remove();
+    if (!saved.length) qa("saved-list").innerHTML = '<span class="muted tiny">Nothing saved yet.</span>';
+    render();
+  });
+
+  /* -------------------------------------------------------- sortable th */
+  NC.$$("th.sortable").forEach(function (th) {
+    th.addEventListener("click", function () {
+      var k = th.dataset.sort;
+      sortDir = (sortKey === k) ? -sortDir : 1;
+      sortKey = k;
+      NC.$$("th.sortable").forEach(function (x) { x.textContent = x.textContent.replace(/ [▲▼]$/, ""); });
+      th.textContent = th.textContent + (sortDir === 1 ? " ▲" : " ▼");
+      render();
+    });
+  });
+
+  /* ------------------------------------------------------------ coupon */
+  qa("coupon-apply").addEventListener("click", function () {
+    var code = qa("coupon-input").value.trim().toUpperCase();
+    var err = qa("coupon-error"), ok = qa("coupon-success");
+    var def = NC.COUPONS[code];
+    if (!def) {
+      coupon = null;
+      err.classList.remove("hidden"); ok.classList.add("hidden");
+      qa("coupon-input").classList.add("is-error");
+      NC.toast("Invalid promo code: " + (code || "(empty)"), "err");
+    } else {
+      coupon = def;
+      err.classList.add("hidden");
+      ok.classList.remove("hidden");
+      ok.textContent = "✓ " + code + " applied — " + def.label;
+      qa("coupon-input").classList.remove("is-error");
+      NC.toast("Promo code applied: " + def.label, "ok");
+    }
+    totals();
+  });
+
+  /* ------------------------------------------------------- gift + ship */
+  qa("gift-wrap").addEventListener("change", function (e) {
+    qa("gift-message-field").classList.toggle("hidden", !e.target.checked);
+    totals();
+  });
+  qa("gift-message").addEventListener("input", function (e) {
+    qa("gift-chars").textContent = String(e.target.value.length);
+  });
+  NC.byName("shipping").forEach(function (r) {
+    r.addEventListener("change", function () {
+      NC.$$(".radio-card").forEach(function (c) { c.classList.remove("selected"); });
+      r.closest(".radio-card").classList.add("selected");
+      totals();
+    });
+  });
+
+  /* -------------------------------------------------------- seed/clear */
+  qa("cart-seed").addEventListener("click", function () {
+    NC.Cart.write([{ sku: "NX-700", qty: 1 }, { sku: "KS-87", qty: 2 }, { sku: "VC-100", qty: 1 }]);
+    NC.toast("Sample cart loaded", "ok");
+    render();
+  });
+  qa("cart-clear").addEventListener("click", function () {
+    /* genuine native dialog — driver must handle browser-level confirm */
+    if (window.confirm("Empty your cart? This cannot be undone.")) {
+      NC.Cart.clear(); render();
+      NC.toast("Cart emptied", "");
+    }
+  });
+
+  if (!NC.Cart.read().length) {
+    NC.Cart.write([{ sku: "NX-700", qty: 1 }, { sku: "KS-87", qty: 1 }]);
+  }
+  render();
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3-D Secure challenge (nested iframe)</title>
+<link rel="stylesheet" href="../assets/css/styles.css">
+<style>
+  body { background: #fbfbff; padding: 20px; }
+  .bank { display:flex; align-items:center; gap:10px; margin-bottom:12px; }
+  .bank .logo { width:30px; height:30px; border-radius:8px; background:linear-gradient(135deg,#0b1020,#00bfa6);
+                display:grid; place-items:center; color:#fff; font-weight:800; font-size:13px; }
+  .tag { font-size:10.5px; font-weight:700; letter-spacing:.08em; text-transform:uppercase;
+         color:#9a5a00; background:#fff4e3; padding:3px 8px; border-radius:999px; }
+</style>
+</head>
+<body>
+  <div class="bank">
+    <span class="logo">B</span>
+    <div>
+      <b data-qa="tds-bank">Nordvale Bank</b>
+      <div class="tiny muted" data-qa="tds-depth">nested two frames deep</div>
+    </div>
+    <span class="tag" style="margin-left:auto" data-qa="tds-tag">3-D Secure</span>
+  </div>
+
+  <p class="tiny muted" data-qa="tds-copy">
+    We sent a 6-digit code to the phone ending <b>•• 42</b>.
+    Demo code: <span class="mono"><b>123456</b></span> approves, anything else declines.
+  </p>
+
+  <div class="field">
+    <span class="label">One-time code</span>
+    <div class="otp" data-qa="tds-otp">
+      <input inputmode="numeric" maxlength="1" data-qa="tds-otp-1" aria-label="Digit 1">
+      <input inputmode="numeric" maxlength="1" data-qa="tds-otp-2" aria-label="Digit 2">
+      <input inputmode="numeric" maxlength="1" data-qa="tds-otp-3" aria-label="Digit 3">
+      <input inputmode="numeric" maxlength="1" data-qa="tds-otp-4" aria-label="Digit 4">
+      <input inputmode="numeric" maxlength="1" data-qa="tds-otp-5" aria-label="Digit 5">
+      <input inputmode="numeric" maxlength="1" data-qa="tds-otp-6" aria-label="Digit 6">
+    </div>
+    <div class="error-text hidden" data-qa="tds-error">Incorrect code — the bank declined this attempt</div>
+  </div>
+
+  <div class="row">
+    <button class="btn" data-testid="tds-approve" data-qa="tds-approve">Confirm payment</button>
+    <button class="btn btn-ghost" data-qa="tds-cancel">Cancel</button>
+    <a href="#" class="tiny" style="margin-left:auto" data-qa="tds-resend">Resend code</a>
+  </div>
+
+<script src="../assets/js/app.js"></script>
+<script>
+document.addEventListener("nc:ready", function () {
+  var NC = window.NC, qa = NC.qa;
+  var boxes = [1,2,3,4,5,6].map(function (i) { return qa("tds-otp-" + i); });
+
+  boxes.forEach(function (b, i) {
+    b.addEventListener("input", function () {
+      b.value = b.value.replace(/\D/g, "").slice(0, 1);
+      if (b.value && boxes[i + 1]) boxes[i + 1].focus();
+    });
+    b.addEventListener("keydown", function (e) {
+      if (e.key === "Backspace" && !b.value && boxes[i - 1]) boxes[i - 1].focus();
+    });
+    b.addEventListener("paste", function (e) {
+      var t = (e.clipboardData.getData("text") || "").replace(/\D/g, "");
+      if (t.length > 1) {
+        e.preventDefault();
+        t.slice(0, 6).split("").forEach(function (c, k) { if (boxes[k]) boxes[k].value = c; });
+        boxes[Math.min(t.length, 6) - 1].focus();
+      }
+    });
+  });
+
+  function code() { return boxes.map(function (b) { return b.value; }).join(""); }
+
+  qa("tds-approve").addEventListener("click", function () {
+    var c = code();
+    var ok = c === "123456";
+    qa("tds-error").classList.toggle("hidden", ok);
+    parent.postMessage({ source: "novacart", type: "threeds",
+                         status: ok ? "approved" : "declined" }, "*");
+  });
+
+  qa("tds-cancel").addEventListener("click", function () {
+    parent.postMessage({ source: "novacart", type: "threeds", status: "cancelled" }, "*");
+  });
+
+  qa("tds-resend").addEventListener("click", function (e) {
+    e.preventDefault();
+    boxes.forEach(function (b) { b.value = ""; });
+    boxes[0].focus();
+    window.NC.toast("New code sent (still 123456)", "");
+  });
+});
+</script>
+</body>
+</html>

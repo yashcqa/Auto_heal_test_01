@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="en" data-page="index" data-base="">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NovaCart — QA Automation Test Store</title>
+<meta name="description" content="A deliberately tricky demo storefront for UI automation and locator self-healing tests.">
+<link rel="icon" href="assets/img/placeholder.svg">
+<link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+<div id="site-header"></div>
+
+<!-- ============================================================= HERO -->
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <div class="eyebrow" style="color:#9fe9d8">Automation sandbox · v1.0</div>
+      <h1>A storefront built to break your locators.</h1>
+      <p>Shadow DOM, nested iframes, dynamic ids, drag-and-drop uploads and a five-step checkout.
+         Flip on <strong style="color:#fff">Chaos Mode</strong> above and every id, class, name and
+         button label is rewritten on each load — exactly the conditions a self-healing engine
+         is supposed to survive.</p>
+      <div class="row" style="margin-top:22px">
+        <a class="btn btn-lg" href="#catalog" data-qa="hero-shop">Browse catalog</a>
+        <a class="btn btn-lg btn-ghost" href="playground.html" data-qa="hero-playground">Element playground</a>
+        <a class="btn btn-lg btn-ghost" href="checkout.html" data-qa="hero-checkout">Jump to checkout</a>
+      </div>
+    </div>
+
+    <!-- illustrative before/after of one element under chaos -->
+    <div class="hero-panel" aria-hidden="true">
+      <div class="hp-head"><span class="hp-dot"></span><span class="hp-dot"></span><span class="hp-dot"></span>
+        <span class="hp-title">add-to-cart button</span></div>
+      <div class="hp-body">
+        <div class="hp-label">recorded</div>
+        <pre class="hp-code">&lt;button
+  <b class="ok">id</b>="addToCart"
+  <b class="ok">class</b>="btn btn-lg"
+  <b class="ok">data-testid</b>="pdp-add-to-cart"
+  <b class="keep">data-qa</b>="pdp-add-to-cart"&gt;
+  Add to cart
+&lt;/button&gt;</pre>
+        <div class="hp-arrow">chaos · heavy ↓</div>
+        <div class="hp-label">on replay</div>
+        <pre class="hp-code">&lt;div class="c-k3p9x"&gt;
+ &lt;button
+  <b class="bad">id</b>="ui-q8fm2d-714"
+  <b class="bad">class</b>="js-blk-r38a btn-lg btn"
+  <b class="bad">name</b>="f_zi81v"
+  <b class="keep">data-qa</b>="pdp-add-to-cart"&gt;
+  Add to bag
+ &lt;/button&gt;
+&lt;/div&gt;</pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="wrap" style="margin-top:-32px;position:relative;z-index:5">
+  <div class="stat-strip">
+    <div><b data-qa="stat-elements">140+</b><span class="muted tiny">interactive elements</span></div>
+    <div><b data-qa="stat-frames">4</b><span class="muted tiny">iframes (one nested)</span></div>
+    <div><b data-qa="stat-shadow">6</b><span class="muted tiny">shadow-DOM components</span></div>
+    <div><b data-qa="stat-steps">5</b><span class="muted tiny">step checkout flow</span></div>
+  </div>
+</div>
+
+<!-- ========================================================== CATALOG -->
+<section class="section" id="catalog">
+  <div class="wrap">
+    <div class="section-head spread">
+      <div>
+        <div class="eyebrow">Catalog</div>
+        <h2>Shop all products</h2>
+      </div>
+      <span class="badge" data-qa="result-count">12 products</span>
+    </div>
+
+    <!-- filter bar ------------------------------------------------------>
+    <div class="card card-pad" style="margin-bottom:24px">
+      <div class="row" style="gap:16px;align-items:flex-end">
+
+        <div style="flex:1;min-width:200px">
+          <label class="label" for="filterSearch">Search catalog</label>
+          <input class="input" type="search" id="filterSearch" name="search"
+                 data-testid="filter-search" data-qa="filter-search"
+                 placeholder="Try &quot;keyboard&quot;…" data-chaos-wrap>
+        </div>
+
+        <!-- custom (non-native) dropdown -->
+        <div>
+          <label class="label" id="sortLbl">Sort by</label>
+          <div class="dd" data-qa="sort-dd">
+            <button type="button" class="dd-toggle" id="sortToggle" data-testid="sort-toggle"
+                    data-qa="sort-toggle" aria-expanded="false" aria-haspopup="listbox"
+                    aria-labelledby="sortLbl">
+              <span data-qa="sort-current">Featured</span> <span aria-hidden="true">▾</span>
+            </button>
+            <ul class="dd-list" role="listbox" id="sortList" data-qa="sort-list" hidden>
+              <li class="dd-option" role="option" data-value="featured" data-qa="sort-featured"  aria-selected="true">Featured</li>
+              <li class="dd-option" role="option" data-value="price-asc" data-qa="sort-price-asc">Price: low to high</li>
+              <li class="dd-option" role="option" data-value="price-desc" data-qa="sort-price-desc">Price: high to low</li>
+              <li class="dd-option" role="option" data-value="rating"    data-qa="sort-rating">Top rated</li>
+              <li class="dd-option" role="option" data-value="name"      data-qa="sort-name">Name A–Z</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- native select -->
+        <div>
+          <label class="label" for="filterCat">Category</label>
+          <select class="select" id="filterCat" name="category"
+                  data-testid="filter-category" data-qa="filter-category" style="min-width:160px">
+            <option value="">All categories</option>
+            <option value="audio">Audio</option>
+            <option value="wearables">Wearables</option>
+            <option value="desk">Desk</option>
+            <option value="power">Power</option>
+          </select>
+        </div>
+
+        <!-- range -->
+        <div style="min-width:190px">
+          <label class="label" for="filterPrice">Max price
+            <span class="mono" data-qa="price-out">$400</span></label>
+          <input type="range" id="filterPrice" name="maxPrice" min="30" max="400" step="5" value="400"
+                 data-testid="filter-price" data-qa="filter-price">
+        </div>
+
+        <!-- switch -->
+        <label class="switch" data-qa="filter-stock-wrap">
+          <input type="checkbox" id="filterStock" name="inStock" data-qa="filter-stock">
+          <span class="track"></span><span>In stock only</span>
+        </label>
+
+        <button class="btn btn-ghost" data-qa="filter-reset" data-testid="filter-reset">Reset</button>
+      </div>
+
+      <!-- category chips (anchors) -->
+      <div class="row" style="margin-top:16px;gap:8px">
+        <span class="tiny muted">Jump:</span>
+        <a class="badge" href="#cat-audio"     id="cat-audio"     data-qa="chip-audio">Audio</a>
+        <a class="badge" href="#cat-wearables" id="cat-wearables" data-qa="chip-wearables">Wearables</a>
+        <a class="badge" href="#cat-desk"      id="cat-desk"      data-qa="chip-desk">Desk</a>
+        <a class="badge" href="#cat-power"     id="cat-power"     data-qa="chip-power">Power</a>
+      </div>
+    </div>
+
+    <!-- grid: order of children is shuffled under heavy chaos -->
+    <div class="grid-products" id="productGrid" data-qa="product-grid" data-chaos-shuffle></div>
+
+    <div class="center" style="margin-top:30px">
+      <button class="btn btn-ghost btn-lg" id="loadMore" data-testid="load-more" data-qa="load-more">
+        Load more products
+      </button>
+      <div class="hint" data-qa="load-more-hint">Appends 4 more cards after a 1.5 s delay — good for explicit-wait steps.</div>
+    </div>
+
+    <div id="lazyZone" data-qa="lazy-zone" style="margin-top:26px"></div>
+  </div>
+</section>
+
+<!-- ======================================================== NEWSLETTER -->
+<section class="section" style="padding-top:0">
+  <div class="wrap">
+    <div class="two-col">
+      <div class="iframe-box">
+        <div class="iframe-label">
+          <span>iframe · same-origin · frames/newsletter-frame.html</span>
+          <span class="locator">#newsletterFrame</span>
+        </div>
+        <iframe id="newsletterFrame" name="newsletterFrame" title="Newsletter signup"
+                data-qa="iframe-newsletter" src="frames/newsletter-frame.html" height="330"></iframe>
+      </div>
+      <div class="card card-pad">
+        <div class="eyebrow">How to use this page</div>
+        <h3>Suggested first test</h3>
+        <ol class="muted" style="padding-left:18px;font-size:14px">
+          <li>Record: filter to <b>Desk</b>, sort <b>Price: low to high</b>, open the keyboard.</li>
+          <li>Add to cart from the product page (quantity lives in shadow DOM).</li>
+          <li>Replay with Chaos Mode <b>medium</b> — ids, names and button text all change.</li>
+          <li>Replay at <b>heavy</b> — wrappers, decoy ids and reordered cards appear too.</li>
+        </ol>
+        <div class="note" style="margin-top:14px">
+          Stable anchor on every control: <span class="locator">[data-qa="…"]</span> — never mutated.
+        </div>
+        <a class="btn btn-soft btn-block" style="margin-top:16px" href="playground.html" data-qa="see-all-elements">
+          See the full element catalog →
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div id="site-footer"></div>
+
+<script src="assets/js/data.js"></script>
+<script src="assets/js/components.js"></script>
+<script src="assets/js/app.js"></script>
+<script>
+document.addEventListener("nc:ready", function () {
+  var NC = window.NC, qa = NC.qa, money = NC.money;
+
+  var state = { q: "", cat: "", sort: "featured", max: 400, stock: false, extra: false };
+
+  function stars(r) {
+    var full = Math.round(r);
+    return "★★★★★".slice(0, full) + "☆☆☆☆☆".slice(0, 5 - full);
+  }
+
+  function cardHTML(p) {
+    var flags = (p.flags || []).map(function (f) {
+      var cls = { sale: "badge-sale", new: "badge-new", hot: "badge-hot" }[f] || "";
+      var txt = { sale: "Sale", new: "New", hot: "Popular" }[f] || f;
+      return '<span class="badge ' + cls + '">' + txt + "</span>";
+    }).join("");
+    var out = p.stock === 0;
+    return '' +
+      '<article class="product-card" id="card-' + p.sku + '" data-sku="' + p.sku + '"' +
+      '         data-testid="product-card-' + p.sku + '" data-qa="product-card-' + p.sku + '">' +
+      '  <div class="product-media">' +
+      '    <img src="' + p.img + '" alt="' + NC.esc(p.name) + '" loading="lazy">' +
+      '    <div class="product-flags">' + flags + (out ? '<span class="badge badge-out">Out of stock</span>' : "") + "</div>" +
+      "  </div>" +
+      '  <div class="product-body">' +
+      '    <span class="product-cat">' + p.catLabel + "</span>" +
+      '    <h3 class="product-name"><a href="product.html?sku=' + p.sku + '"' +
+      '        data-qa="product-link-' + p.sku + '">' + NC.esc(p.name) + "</a></h3>" +
+      '    <div class="row" style="gap:7px">' +
+      '      <span class="stars">' + stars(p.rating) + "</span>" +
+      '      <span class="tiny muted">' + p.rating.toFixed(1) + " (" + p.reviews + ")</span>" +
+      "    </div>" +
+      '    <div class="price-row">' +
+      '      <span class="price" data-qa="price-' + p.sku + '">' + money(p.price) + "</span>" +
+      (p.was ? '<span class="price-was">' + money(p.was) + "</span>" : "") +
+      "    </div>" +
+      '    <button class="btn btn-block" style="margin-top:10px" ' + (out ? "disabled" : "") +
+      '            id="add-' + p.sku + '" data-testid="add-to-cart-' + p.sku + '"' +
+      '            data-qa="add-to-cart-' + p.sku + '" data-sku="' + p.sku + '" data-chaos-wrap>' +
+      (out ? "Out of stock" : "Add to cart") + "</button>" +
+      "  </div></article>";
+  }
+
+  function visible() {
+    var list = window.CATALOG.slice();
+    if (state.q) {
+      var q = state.q.toLowerCase();
+      list = list.filter(function (p) {
+        return (p.name + " " + p.catLabel + " " + p.sku).toLowerCase().indexOf(q) > -1;
+      });
+    }
+    if (state.cat)   list = list.filter(function (p) { return p.cat === state.cat; });
+    if (state.stock) list = list.filter(function (p) { return p.stock > 0; });
+    list = list.filter(function (p) { return p.price <= state.max; });
+
+    if (state.sort === "price-asc")  list.sort(function (a, b) { return a.price - b.price; });
+    if (state.sort === "price-desc") list.sort(function (a, b) { return b.price - a.price; });
+    if (state.sort === "rating")     list.sort(function (a, b) { return b.rating - a.rating; });
+    if (state.sort === "name")       list.sort(function (a, b) { return a.name.localeCompare(b.name); });
+    return list;
+  }
+
+  function render() {
+    var list = visible();
+    var grid = qa("product-grid");
+    grid.innerHTML = list.map(cardHTML).join("") ||
+      '<div class="card card-pad center muted" data-qa="empty-state" style="grid-column:1/-1">' +
+      "No products match these filters.</div>";
+    qa("result-count").textContent = list.length + (list.length === 1 ? " product" : " products");
+
+    grid.querySelectorAll("[data-sku][data-qa^='add-to-cart']").forEach(function (b) {
+      b.addEventListener("click", function () {
+        NC.Cart.add(b.dataset.sku, 1);
+        var p = window.CATALOG.find(function (x) { return x.sku === b.dataset.sku; });
+        NC.toast(p.name + " added to cart", "ok");
+      });
+    });
+    NC.chaosify(grid);
+  }
+
+  /* ---- filters ---- */
+  var fs = qa("filter-search");
+  fs.addEventListener("input", function () { state.q = fs.value.trim(); render(); });
+
+  var fc = qa("filter-category");
+  fc.addEventListener("change", function () { state.cat = fc.value; render(); });
+
+  var fp = qa("filter-price");
+  fp.addEventListener("input", function () {
+    state.max = Number(fp.value);
+    qa("price-out").textContent = "$" + fp.value;
+    render();
+  });
+
+  var fst = qa("filter-stock");
+  fst.addEventListener("change", function () { state.stock = fst.checked; render(); });
+
+  qa("filter-reset").addEventListener("click", function () {
+    state = { q: "", cat: "", sort: "featured", max: 400, stock: false, extra: state.extra };
+    fs.value = ""; fc.value = ""; fp.value = 400; fst.checked = false;
+    qa("price-out").textContent = "$400";
+    qa("sort-current").textContent = "Featured";
+    render();
+    NC.toast("Filters reset", "");
+  });
+
+  /* ---- custom dropdown ---- */
+  var ddT = qa("sort-toggle"), ddL = qa("sort-list");
+  ddT.addEventListener("click", function (e) {
+    e.stopPropagation();
+    var open = ddT.getAttribute("aria-expanded") === "true";
+    ddT.setAttribute("aria-expanded", String(!open));
+    ddL.hidden = open;
+  });
+  document.addEventListener("click", function () {
+    ddT.setAttribute("aria-expanded", "false"); ddL.hidden = true;
+  });
+  ddL.addEventListener("click", function (e) {
+    var li = e.target.closest(".dd-option"); if (!li) return;
+    ddL.querySelectorAll(".dd-option").forEach(function (o) { o.setAttribute("aria-selected", "false"); });
+    li.setAttribute("aria-selected", "true");
+    state.sort = li.dataset.value;
+    qa("sort-current").textContent = li.textContent.trim();
+    ddT.setAttribute("aria-expanded", "false"); ddL.hidden = true;
+    render();
+  });
+
+  /* ---- delayed load more (explicit wait target) ---- */
+  var lm = qa("load-more");
+  lm.addEventListener("click", function () {
+    lm.disabled = true;
+    lm.innerHTML = '<span class="spinner"></span> Loading…';
+    setTimeout(function () {
+      var zone = qa("lazy-zone");
+      zone.innerHTML =
+        '<div class="card card-pad" data-qa="lazy-loaded">' +
+        '<div class="eyebrow">Loaded late</div>' +
+        '<h3 data-qa="lazy-heading">4 more products arrived after 1.5 s</h3>' +
+        '<div class="grid-products" style="margin-top:16px" data-qa="lazy-grid">' +
+        window.CATALOG.slice(0, 4).map(cardHTML).join("") + "</div></div>";
+      zone.querySelectorAll("[data-sku][data-qa^='add-to-cart']").forEach(function (b) {
+        b.addEventListener("click", function () {
+          NC.Cart.add(b.dataset.sku, 1); NC.toast("Added from lazy block", "ok");
+        });
+      });
+      NC.chaosify(zone);
+      lm.disabled = false; lm.textContent = "Load more products";
+      NC.toast("Lazy block rendered", "ok");
+    }, 1500);
+  });
+
+  render();
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,761 @@
+<!doctype html>
+<html lang="en" data-page="checkout" data-base="">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Checkout — NovaCart</title>
+<link rel="icon" href="assets/img/placeholder.svg">
+<link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+<div id="site-header"></div>
+
+<section class="section">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow">Secure checkout</div>
+      <h2>Complete your order</h2>
+    </div>
+
+    <!-- ========================================================== STEPS -->
+    <div class="steps" data-qa="checkout-steps">
+      <div class="step active" data-step="1" data-qa="step-1"><span class="dot">1</span> Address</div>
+      <div class="step"        data-step="2" data-qa="step-2"><span class="dot">2</span> Delivery</div>
+      <div class="step"        data-step="3" data-qa="step-3"><span class="dot">3</span> Payment</div>
+      <div class="step"        data-step="4" data-qa="step-4"><span class="dot">4</span> Documents</div>
+      <div class="step"        data-step="5" data-qa="step-5"><span class="dot">5</span> Review</div>
+    </div>
+
+    <div class="progress" style="margin-bottom:26px"><i data-qa="checkout-progress" style="width:20%"></i></div>
+
+    <div class="two-col">
+      <div>
+        <!-- ================================================== STEP 1 -->
+        <section class="card card-pad" data-panel="1" data-qa="panel-address">
+          <h3>Contact &amp; shipping address</h3>
+          <p class="muted tiny">All fields marked <span class="req" style="color:var(--rose)">*</span> are validated before you can continue.</p>
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="firstName">First name <span class="req">*</span></label>
+              <input class="input" id="firstName" name="firstName" autocomplete="off"
+                     data-testid="first-name" data-qa="first-name" placeholder="Alex" data-chaos-wrap>
+              <div class="error-text hidden" data-qa="first-name-error">First name is required</div>
+            </div>
+            <div class="field">
+              <label for="lastName">Last name <span class="req">*</span></label>
+              <input class="input" id="lastName" name="lastName" autocomplete="off"
+                     data-testid="last-name" data-qa="last-name" placeholder="Rivera">
+              <div class="error-text hidden" data-qa="last-name-error">Last name is required</div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="email">Email <span class="req">*</span></label>
+              <input class="input" type="email" id="email" name="email" autocomplete="off"
+                     data-testid="email" data-qa="email" placeholder="alex@company.com">
+              <div class="error-text hidden" data-qa="email-error">Enter a valid email address</div>
+            </div>
+            <div class="field">
+              <label for="phone">Mobile <span class="req">*</span></label>
+              <input class="input" type="tel" id="phone" name="phone" autocomplete="off"
+                     data-testid="phone" data-qa="phone" placeholder="+44 7700 900123">
+              <div class="error-text hidden" data-qa="phone-error">Enter at least 8 digits</div>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="address1">Address line 1 <span class="req">*</span></label>
+            <input class="input" id="address1" name="address1" autocomplete="off"
+                   data-testid="address1" data-qa="address1" placeholder="14 Harbour Way">
+            <div class="error-text hidden" data-qa="address1-error">Address is required</div>
+          </div>
+
+          <div class="field">
+            <label for="address2">Address line 2 <span class="muted tiny">(optional)</span></label>
+            <input class="input" id="address2" name="address2" autocomplete="off"
+                   data-qa="address2" placeholder="Flat 3B">
+          </div>
+
+          <div class="grid-3">
+            <!-- type-ahead autocomplete (custom listbox, not a native select) -->
+            <div class="field">
+              <label for="city">City <span class="req">*</span></label>
+              <div class="ac" data-qa="city-ac">
+                <input class="input" id="city" name="city" autocomplete="off" role="combobox"
+                       aria-expanded="false" aria-autocomplete="list" aria-controls="cityList"
+                       data-testid="city" data-qa="city" placeholder="Start typing…">
+                <ul class="ac-list" id="cityList" role="listbox" data-qa="city-list" hidden></ul>
+              </div>
+              <div class="error-text hidden" data-qa="city-error">City is required</div>
+            </div>
+            <div class="field">
+              <label for="postcode">Postcode <span class="req">*</span></label>
+              <input class="input" id="postcode" name="postcode" autocomplete="off"
+                     data-testid="postcode" data-qa="postcode" placeholder="EC2A 4NE">
+              <div class="error-text hidden" data-qa="postcode-error">Postcode is required</div>
+            </div>
+            <div class="field">
+              <label for="country">Country <span class="req">*</span></label>
+              <select class="select" id="country" name="country"
+                      data-testid="country" data-qa="country"></select>
+              <div class="error-text hidden" data-qa="country-error">Select a country</div>
+            </div>
+          </div>
+
+          <label class="check" data-qa="billing-same-label">
+            <input type="checkbox" id="billingSame" name="billingSame" checked
+                   data-testid="billing-same" data-qa="billing-same">
+            <span>Billing address is the same as shipping</span>
+          </label>
+
+          <div class="hidden" data-qa="billing-block">
+            <hr>
+            <h3 style="font-size:16px">Billing address</h3>
+            <div class="field">
+              <label for="billAddress">Billing address line 1</label>
+              <input class="input" id="billAddress" name="billAddress" data-qa="bill-address"
+                     placeholder="Appears only when the box above is unticked">
+            </div>
+            <div class="grid-2">
+              <div class="field">
+                <label for="billCity">Billing city</label>
+                <input class="input" id="billCity" name="billCity" data-qa="bill-city">
+              </div>
+              <div class="field">
+                <label for="billPostcode">Billing postcode</label>
+                <input class="input" id="billPostcode" name="billPostcode" data-qa="bill-postcode">
+              </div>
+            </div>
+          </div>
+
+          <div class="row row-end" style="margin-top:10px">
+            <a class="btn btn-ghost" href="cart.html" data-qa="back-to-cart">Back to cart</a>
+            <button class="btn" data-testid="to-step-2" data-qa="to-step-2" data-chaos-wrap>Continue</button>
+          </div>
+        </section>
+
+        <!-- ================================================== STEP 2 -->
+        <section class="card card-pad hidden" data-panel="2" data-qa="panel-delivery">
+          <h3>Delivery</h3>
+
+          <div class="field">
+            <span class="label">Choose a delivery speed <span class="req">*</span></span>
+            <label class="radio-card selected" data-qa="d-standard-card">
+              <input type="radio" name="deliverySpeed" value="standard" checked data-qa="d-standard">
+              <span><strong>Standard — free</strong><span class="tiny muted">Arrives in 3–5 working days</span></span>
+            </label>
+            <label class="radio-card" data-qa="d-express-card">
+              <input type="radio" name="deliverySpeed" value="express" data-qa="d-express">
+              <span><strong>Express — $12.00</strong><span class="tiny muted">Next working day before 6 pm</span></span>
+            </label>
+            <label class="radio-card" data-qa="d-timed-card">
+              <input type="radio" name="deliverySpeed" value="timed" data-qa="d-timed">
+              <span><strong>Timed slot — $18.00</strong><span class="tiny muted">Pick a date and a two-hour window</span></span>
+            </label>
+          </div>
+
+          <!-- conditional block, shown only for the timed option -->
+          <div class="hidden" data-qa="timed-block">
+            <div class="grid-2">
+              <div class="field">
+                <label for="deliveryDate">Delivery date <span class="req">*</span></label>
+                <input class="input" type="date" id="deliveryDate" name="deliveryDate"
+                       data-testid="delivery-date" data-qa="delivery-date">
+                <div class="error-text hidden" data-qa="delivery-date-error">Pick a date</div>
+              </div>
+              <div class="field">
+                <label for="deliverySlot">Time window <span class="req">*</span></label>
+                <select class="select" id="deliverySlot" name="deliverySlot"
+                        data-testid="delivery-slot" data-qa="delivery-slot">
+                  <option value="">Choose a window…</option>
+                  <option value="08-10">08:00 – 10:00</option>
+                  <option value="10-12">10:00 – 12:00</option>
+                  <option value="12-14">12:00 – 14:00</option>
+                  <option value="14-16">14:00 – 16:00</option>
+                  <option value="16-18">16:00 – 18:00</option>
+                  <option value="18-20">18:00 – 20:00</option>
+                </select>
+                <div class="error-text hidden" data-qa="delivery-slot-error">Pick a window</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="deliveryNotes">Notes for the driver <span class="muted tiny">(optional, 200 max)</span></label>
+            <textarea class="textarea" id="deliveryNotes" name="deliveryNotes" maxlength="200"
+                      data-testid="delivery-notes" data-qa="delivery-notes"
+                      placeholder="Leave with the concierge on the ground floor."></textarea>
+            <div class="hint"><b data-qa="notes-chars">0</b>/200</div>
+          </div>
+
+          <div class="field">
+            <span class="label">Extras</span>
+            <label class="check"><input type="checkbox" data-qa="extra-signature" name="requireSignature"><span>Require a signature on delivery</span></label>
+            <label class="check"><input type="checkbox" data-qa="extra-sms" name="smsUpdates" checked><span>Send SMS tracking updates</span></label>
+            <label class="check"><input type="checkbox" data-qa="extra-neighbour" name="leaveNeighbour"><span>May be left with a neighbour</span></label>
+          </div>
+
+          <!-- nested shadow DOM component -->
+          <div class="field">
+            <span class="label">Save this as an address book entry <span class="badge badge-stock">nested shadow dom</span></span>
+            <nc-address-card data-qa="address-card"></nc-address-card>
+          </div>
+
+          <div class="row row-end" style="margin-top:10px">
+            <button class="btn btn-ghost" data-qa="to-step-1">Back</button>
+            <button class="btn" data-testid="to-step-3" data-qa="to-step-3">Continue</button>
+          </div>
+        </section>
+
+        <!-- ================================================== STEP 3 -->
+        <section class="card card-pad hidden" data-panel="3" data-qa="panel-payment">
+          <h3>Payment</h3>
+          <p class="muted tiny">
+            The card form below runs inside an iframe. Successful validation opens a
+            <b>second iframe nested inside it</b> for the 3-D Secure code.
+          </p>
+
+          <div class="field">
+            <span class="label">Payment method</span>
+            <div class="row" role="tablist" data-qa="pay-methods">
+              <button class="btn btn-soft btn-sm" role="tab" aria-selected="true"  data-qa="pm-card">💳 Card</button>
+              <button class="btn btn-ghost btn-sm" role="tab" aria-selected="false" data-qa="pm-wallet">📱 Wallet</button>
+              <button class="btn btn-ghost btn-sm" role="tab" aria-selected="false" data-qa="pm-invoice">🧾 Invoice</button>
+            </div>
+          </div>
+
+          <div class="iframe-box" data-qa="payment-frame-box">
+            <div class="iframe-label">
+              <span>iframe · same-origin · frames/payment-frame.html</span>
+              <span class="locator">#paymentFrame</span>
+            </div>
+            <iframe id="paymentFrame" name="paymentFrame" title="Secure card entry"
+                    data-qa="iframe-payment" src="frames/payment-frame.html" height="700"></iframe>
+          </div>
+
+          <div class="alert alert-ok hidden" style="margin-top:16px" data-qa="payment-verified" role="status">
+            ✓ <span>Card verified from inside the frame — token
+              <b class="mono" data-qa="payment-token"></b>, card ending
+              <b data-qa="payment-last4"></b>.</span>
+          </div>
+          <div class="alert alert-err hidden" style="margin-top:16px" data-qa="payment-failed" role="alert">
+            ✕ <span>Payment was declined. Try card 4242 4242 4242 4242.</span>
+          </div>
+
+          <div class="hidden" data-qa="wallet-block" style="margin-top:16px">
+            <div class="alert alert-info">Wallet flow is a stub — switch back to Card to continue.</div>
+          </div>
+          <div class="hidden" data-qa="invoice-block" style="margin-top:16px">
+            <div class="field">
+              <label for="poNumber">Purchase order number</label>
+              <input class="input mono" id="poNumber" name="poNumber" data-qa="po-number" placeholder="PO-00421">
+            </div>
+            <div class="field">
+              <label for="vatNumber">VAT number</label>
+              <input class="input mono" id="vatNumber" name="vatNumber" data-qa="vat-number" placeholder="GB123456789">
+            </div>
+          </div>
+
+          <div class="row row-end" style="margin-top:16px">
+            <button class="btn btn-ghost" data-qa="to-step-2-back">Back</button>
+            <button class="btn" data-testid="to-step-4" data-qa="to-step-4">Continue</button>
+          </div>
+        </section>
+
+        <!-- ================================================== STEP 4 -->
+        <section class="card card-pad hidden" data-panel="4" data-qa="panel-documents">
+          <h3>Documents &amp; signature</h3>
+          <p class="muted tiny">Upload targets: a hidden native input behind a styled button, a drag-and-drop
+             zone and a multi-file picker.</p>
+
+          <div class="field">
+            <span class="label">Proof of identity <span class="req">*</span></span>
+            <div class="row">
+              <select class="select" style="max-width:220px" id="idType" name="idType" data-qa="id-type">
+                <option value="">Document type…</option>
+                <option value="passport">Passport</option>
+                <option value="licence">Driving licence</option>
+                <option value="national">National ID card</option>
+              </select>
+              <!-- styled trigger in front of a visually hidden file input -->
+              <input type="file" id="idFile" name="idFile" class="sr-only"
+                     accept=".png,.jpg,.jpeg,.pdf" data-testid="id-file" data-qa="id-file">
+              <button class="btn btn-ghost" type="button" data-qa="id-file-trigger">Choose file…</button>
+              <span class="tiny muted" data-qa="id-file-name">No file selected</span>
+            </div>
+            <div class="error-text hidden" data-qa="id-file-error">Pick a document type and upload a file</div>
+          </div>
+
+          <div class="field">
+            <span class="label">Supporting documents <span class="muted tiny">(drag and drop, or click — multiple allowed)</span></span>
+            <div class="dropzone" id="dropzone" data-testid="dropzone" data-qa="dropzone"
+                 role="button" tabindex="0" aria-label="Upload supporting documents">
+              <div class="dz-icon">📁</div>
+              <b data-qa="dz-title">Drop files here</b>
+              <div class="tiny muted" data-qa="dz-sub">or click to browse — PDF, PNG, JPG, CSV up to 5 MB each</div>
+            </div>
+            <input type="file" id="multiFile" name="supportingDocs" multiple class="sr-only"
+                   accept=".pdf,.png,.jpg,.jpeg,.csv,.txt" data-testid="multi-file" data-qa="multi-file">
+            <ul class="file-list" data-qa="file-list"></ul>
+            <div class="hint"><b data-qa="file-count">0</b> file(s) attached</div>
+          </div>
+
+          <div class="field">
+            <span class="label">Signature <span class="req">*</span></span>
+            <canvas class="sig" id="sigPad" data-testid="signature-pad" data-qa="signature-pad"
+                    width="700" height="150" aria-label="Signature pad"></canvas>
+            <div class="row" style="margin-top:8px">
+              <button class="btn btn-ghost btn-sm" type="button" data-qa="sig-clear">Clear</button>
+              <button class="btn btn-ghost btn-sm" type="button" data-qa="sig-auto">Auto-sign (demo)</button>
+              <span class="tiny muted" data-qa="sig-status">Not signed</span>
+            </div>
+            <div class="error-text hidden" data-qa="sig-error">A signature is required</div>
+          </div>
+
+          <div class="row row-end" style="margin-top:10px">
+            <button class="btn btn-ghost" data-qa="to-step-3-back">Back</button>
+            <button class="btn" data-testid="to-step-5" data-qa="to-step-5">Continue</button>
+          </div>
+        </section>
+
+        <!-- ================================================== STEP 5 -->
+        <section class="card card-pad hidden" data-panel="5" data-qa="panel-review">
+          <h3>Review &amp; place order</h3>
+
+          <div class="card" style="box-shadow:none;margin-bottom:18px">
+            <div class="card-head"><h3>Shipping to</h3>
+              <button class="btn btn-sm btn-ghost" data-qa="edit-address">Edit</button></div>
+            <div class="card-pad" data-qa="review-address">—</div>
+          </div>
+
+          <div class="card" style="box-shadow:none;margin-bottom:18px">
+            <div class="card-head"><h3>Delivery</h3>
+              <button class="btn btn-sm btn-ghost" data-qa="edit-delivery">Edit</button></div>
+            <div class="card-pad" data-qa="review-delivery">—</div>
+          </div>
+
+          <div class="card" style="box-shadow:none;margin-bottom:18px">
+            <div class="card-head"><h3>Payment</h3>
+              <button class="btn btn-sm btn-ghost" data-qa="edit-payment">Edit</button></div>
+            <div class="card-pad" data-qa="review-payment">—</div>
+          </div>
+
+          <div class="card" style="box-shadow:none;margin-bottom:18px">
+            <div class="card-head"><h3>Items</h3>
+              <a class="btn btn-sm btn-ghost" href="cart.html" data-qa="edit-items">Edit</a></div>
+            <div class="table-wrap">
+              <table class="tbl" data-qa="review-items">
+                <tbody data-qa="review-items-body"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="check-card" data-qa="terms-card">
+              <input type="checkbox" id="acceptTerms" name="acceptTerms"
+                     data-testid="accept-terms" data-qa="accept-terms">
+              <span><strong>I accept the terms of sale and the returns policy</strong>
+                <span class="tiny muted">Required before the order button becomes enabled</span></span>
+            </label>
+            <label class="check">
+              <input type="checkbox" id="marketingOptIn" name="marketingOptIn" data-qa="marketing-optin">
+              <span>Email me about new products and offers</span>
+            </label>
+          </div>
+
+          <div class="alert alert-info" data-qa="order-hint">
+            The <b>Place order</b> button stays disabled until the terms box is ticked —
+            a clean enabled-state assertion target.
+          </div>
+
+          <div class="row row-end" style="margin-top:16px">
+            <button class="btn btn-ghost" data-qa="to-step-4-back">Back</button>
+            <button class="btn btn-lg btn-teal" id="placeOrder" disabled
+                    data-testid="place-order" data-qa="place-order" data-chaos-wrap>Place order</button>
+          </div>
+        </section>
+      </div>
+
+      <!-- =================================================== SUMMARY -->
+      <aside class="sticky-side">
+        <div class="card card-pad">
+          <h3 style="font-size:16px">Order summary</h3>
+          <div data-qa="summary-lines" style="margin-bottom:12px"></div>
+          <hr>
+          <div class="totals">
+            <div class="line"><span>Subtotal</span><b data-qa="co-subtotal">$0.00</b></div>
+            <div class="line"><span>Delivery</span><b data-qa="co-shipping">$0.00</b></div>
+            <div class="line"><span>Tax (8%)</span><b data-qa="co-tax">$0.00</b></div>
+            <div class="line grand"><span>Total</span><b data-testid="checkout-total" data-qa="co-total">$0.00</b></div>
+          </div>
+          <div class="hint center" style="margin-top:10px">Demo only — no payment is taken.</div>
+        </div>
+
+        <div class="card card-pad" style="margin-top:18px">
+          <div class="eyebrow">Test credentials</div>
+          <table style="width:100%;font-size:13px">
+            <tr><td class="muted">Card OK</td><td class="mono">4242 4242 4242 4242</td></tr>
+            <tr><td class="muted">Card declined</td><td class="mono">4000 0000 0000 0002</td></tr>
+            <tr><td class="muted">Expiry / CVC</td><td class="mono">12/30 · 123</td></tr>
+            <tr><td class="muted">3-D Secure</td><td class="mono">123456</td></tr>
+            <tr><td class="muted">Login</td><td class="mono">qa@novacart.test</td></tr>
+            <tr><td class="muted">Password</td><td class="mono">Test@1234</td></tr>
+          </table>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<div id="site-footer"></div>
+
+<script src="assets/js/data.js"></script>
+<script src="assets/js/components.js"></script>
+<script src="assets/js/app.js"></script>
+<script>
+document.addEventListener("nc:ready", function () {
+  var NC = window.NC, qa = NC.qa, money = NC.money;
+  var step = 1, payment = null, files = [], signed = false;
+
+  /* ------------------------------------------------------------- setup */
+  qa("country").innerHTML = '<option value="">Select a country…</option>' +
+    (window.COUNTRIES || []).map(function (c) { return "<option>" + c + "</option>"; }).join("");
+
+  if (!NC.Cart.read().length) NC.Cart.write([{ sku: "NX-700", qty: 1 }, { sku: "KS-87", qty: 1 }]);
+
+  function shipCost() {
+    var v = (NC.checkedByName("deliverySpeed") || {}).value;
+    return v === "express" ? 12 : v === "timed" ? 18 : 0;
+  }
+  function paintSummary() {
+    var lines = NC.Cart.lines();
+    qa("summary-lines").innerHTML = lines.map(function (l) {
+      return '<div class="spread tiny" style="padding:4px 0" data-qa="co-line-' + l.sku + '">' +
+        "<span>" + l.qty + " × " + NC.esc(l.name) + "</span><b>" + money(l.lineTotal) + "</b></div>";
+    }).join("") || '<div class="muted tiny">Cart is empty.</div>';
+    var sub = NC.Cart.subtotal(), ship = shipCost(), tax = sub * 0.08;
+    qa("co-subtotal").textContent = money(sub);
+    qa("co-shipping").textContent = money(ship);
+    qa("co-tax").textContent = money(tax);
+    qa("co-total").textContent = money(sub + ship + tax);
+  }
+  paintSummary();
+
+  /* --------------------------------------------------------- step nav */
+  function goto(n) {
+    step = n;
+    NC.$$("[data-panel]").forEach(function (p) {
+      p.classList.toggle("hidden", Number(p.dataset.panel) !== n);
+    });
+    NC.$$(".step").forEach(function (s) {
+      var i = Number(s.dataset.step);
+      s.classList.toggle("active", i === n);
+      s.classList.toggle("done", i < n);
+      s.querySelector(".dot").textContent = i < n ? "✓" : String(i);
+    });
+    qa("checkout-progress").style.width = (n * 20) + "%";
+    if (n === 5) paintReview();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function err(name, bad) {
+    var e = qa(name + "-error"); if (e) e.classList.toggle("hidden", !bad);
+    var f = qa(name); if (f && f.classList) f.classList.toggle("is-error", !!bad);
+    return !bad;
+  }
+
+  /* --------------------------------------------- step 1: address form */
+  qa("billing-same").addEventListener("change", function (e) {
+    qa("billing-block").classList.toggle("hidden", e.target.checked);
+  });
+
+  /* city type-ahead */
+  var cityIn = qa("city"), cityList = qa("city-list");
+  cityIn.addEventListener("input", function () {
+    var v = cityIn.value.trim().toLowerCase();
+    if (!v) { cityList.hidden = true; cityIn.setAttribute("aria-expanded", "false"); return; }
+    var hits = (window.CITIES || []).filter(function (c) { return c.toLowerCase().indexOf(v) === 0; }).slice(0, 8);
+    if (!hits.length) { cityList.hidden = true; cityIn.setAttribute("aria-expanded", "false"); return; }
+    cityList.innerHTML = hits.map(function (c, i) {
+      return '<li class="ac-item" role="option" data-qa="city-option-' + (i + 1) + '">' + c + "</li>";
+    }).join("");
+    cityList.hidden = false;
+    cityIn.setAttribute("aria-expanded", "true");
+  });
+  cityList.addEventListener("click", function (e) {
+    var li = e.target.closest(".ac-item"); if (!li) return;
+    cityIn.value = li.textContent;
+    cityList.hidden = true;
+    cityIn.setAttribute("aria-expanded", "false");
+  });
+  cityIn.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") { cityList.hidden = true; cityIn.setAttribute("aria-expanded", "false"); }
+  });
+  document.addEventListener("click", function (e) {
+    if (!e.target.closest('[data-qa="city-ac"]')) {
+      cityList.hidden = true; cityIn.setAttribute("aria-expanded", "false");
+    }
+  });
+
+  qa("to-step-2").addEventListener("click", function () {
+    var ok = true;
+    ok = err("first-name", !qa("first-name").value.trim()) && ok;
+    ok = err("last-name",  !qa("last-name").value.trim()) && ok;
+    ok = err("email",      !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(qa("email").value.trim())) && ok;
+    ok = err("phone",      qa("phone").value.replace(/\D/g, "").length < 8) && ok;
+    ok = err("address1",   !qa("address1").value.trim()) && ok;
+    ok = err("city",       !qa("city").value.trim()) && ok;
+    ok = err("postcode",   !qa("postcode").value.trim()) && ok;
+    ok = err("country",    !qa("country").value) && ok;
+    if (!ok) { NC.toast("Fix the highlighted fields", "err"); return; }
+    goto(2);
+  });
+
+  /* ------------------------------------------------- step 2: delivery */
+  NC.byName("deliverySpeed").forEach(function (r) {
+    r.addEventListener("change", function () {
+      NC.$$('[data-panel="2"] .radio-card').forEach(function (c) { c.classList.remove("selected"); });
+      r.closest(".radio-card").classList.add("selected");
+      qa("timed-block").classList.toggle("hidden", r.value !== "timed");
+      paintSummary();
+    });
+  });
+  qa("delivery-notes").addEventListener("input", function (e) {
+    qa("notes-chars").textContent = String(e.target.value.length);
+  });
+  qa("address-card").addEventListener("nc-submit", function (e) {
+    NC.toast("Address saved: " + (e.detail.nickname || "(unnamed)") + " · PIN " +
+             (e.detail.pin ? "set" : "empty"), "ok");
+  });
+
+  qa("to-step-1").addEventListener("click", function () { goto(1); });
+  qa("to-step-3").addEventListener("click", function () {
+    var timed = (NC.checkedByName("deliverySpeed") || {}).value === "timed";
+    if (timed) {
+      var ok = true;
+      ok = err("delivery-date", !qa("delivery-date").value) && ok;
+      ok = err("delivery-slot", !qa("delivery-slot").value) && ok;
+      if (!ok) { NC.toast("Choose a date and a time window", "err"); return; }
+    }
+    goto(3);
+  });
+
+  /* -------------------------------------------------- step 3: payment */
+  NC.$$('[data-qa="pay-methods"] [role="tab"]').forEach(function (b) {
+    b.addEventListener("click", function () {
+      NC.$$('[data-qa="pay-methods"] [role="tab"]').forEach(function (x) {
+        x.setAttribute("aria-selected", "false");
+        x.className = x.className.replace("btn-soft", "btn-ghost");
+      });
+      b.setAttribute("aria-selected", "true");
+      b.className = b.className.replace("btn-ghost", "btn-soft");
+      var which = b.getAttribute("data-qa");
+      qa("payment-frame-box").classList.toggle("hidden", which !== "pm-card");
+      qa("wallet-block").classList.toggle("hidden", which !== "pm-wallet");
+      qa("invoice-block").classList.toggle("hidden", which !== "pm-invoice");
+    });
+  });
+
+  /* results posted up from the payment iframe (and the nested 3DS frame) */
+  window.addEventListener("message", function (ev) {
+    var d = ev.data || {};
+    if (d.source !== "novacart") return;
+    if (d.type === "payment") {
+      if (d.status === "approved") {
+        payment = d;
+        qa("payment-token").textContent = d.token;
+        qa("payment-last4").textContent = "•••• " + d.last4;
+        qa("payment-verified").classList.remove("hidden");
+        qa("payment-failed").classList.add("hidden");
+        NC.toast("Card verified through the nested frame", "ok", 5000);
+      } else {
+        payment = null;
+        qa("payment-failed").classList.remove("hidden");
+        qa("payment-verified").classList.add("hidden");
+      }
+    }
+    if (d.type === "newsletter") NC.toast("Newsletter signup: " + d.email, "ok");
+  });
+
+  qa("to-step-2-back").addEventListener("click", function () { goto(2); });
+  qa("to-step-4").addEventListener("click", function () {
+    var method = NC.$$('[data-qa="pay-methods"] [role="tab"]')
+      .filter(function (b) { return b.getAttribute("aria-selected") === "true"; })[0];
+    var isCard = method && method.getAttribute("data-qa") === "pm-card";
+    if (isCard && !payment) {
+      NC.toast("Validate the card inside the payment frame first", "err", 5000);
+      return;
+    }
+    goto(4);
+  });
+
+  /* ------------------------------------------------ step 4: documents */
+  qa("id-file-trigger").addEventListener("click", function () { qa("id-file").click(); });
+  qa("id-file").addEventListener("change", function (e) {
+    var f = e.target.files[0];
+    qa("id-file-name").textContent = f ? (f.name + " · " + Math.max(1, Math.round(f.size / 1024)) + " KB") : "No file selected";
+  });
+
+  var dz = qa("dropzone"), multi = qa("multi-file");
+  dz.addEventListener("click", function () { multi.click(); });
+  dz.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); multi.click(); } });
+  ["dragenter", "dragover"].forEach(function (t) {
+    dz.addEventListener(t, function (e) { e.preventDefault(); dz.classList.add("dragover"); });
+  });
+  ["dragleave", "drop"].forEach(function (t) {
+    dz.addEventListener(t, function (e) { e.preventDefault(); dz.classList.remove("dragover"); });
+  });
+  dz.addEventListener("drop", function (e) { addFiles(e.dataTransfer.files); });
+  multi.addEventListener("change", function (e) { addFiles(e.target.files); });
+
+  function addFiles(list) {
+    Array.from(list).forEach(function (f) { files.push(f); });
+    paintFiles();
+    if (list.length) NC.toast(list.length + " file(s) attached", "ok");
+  }
+  function paintFiles() {
+    qa("file-list").innerHTML = files.map(function (f, i) {
+      var kb = Math.max(1, Math.round(f.size / 1024));
+      return '<li class="file-item" data-qa="file-item-' + (i + 1) + '">' +
+        '<div class="file-thumb">📄</div>' +
+        '<div class="grow"><b data-qa="file-name-' + (i + 1) + '">' + NC.esc(f.name) + "</b>" +
+        '<div class="tiny muted">' + kb + " KB · " + (f.type || "unknown type") + "</div></div>" +
+        '<button class="btn btn-ghost btn-sm" data-rm="' + i + '" data-qa="file-remove-' + (i + 1) + '">Remove</button>' +
+        "</li>";
+    }).join("");
+    qa("file-count").textContent = String(files.length);
+    NC.chaosify(qa("file-list"));
+  }
+  qa("file-list").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-rm]"); if (!b) return;
+    files.splice(Number(b.dataset.rm), 1);
+    paintFiles();
+  });
+
+  /* signature pad */
+  var cv = qa("signature-pad"), ctx = cv.getContext("2d"), drawing = false;
+  ctx.lineWidth = 2.4; ctx.lineCap = "round"; ctx.strokeStyle = "#16192b";
+  function pos(e) {
+    var r = cv.getBoundingClientRect();
+    var x = (e.touches ? e.touches[0].clientX : e.clientX) - r.left;
+    var y = (e.touches ? e.touches[0].clientY : e.clientY) - r.top;
+    return { x: x * (cv.width / r.width), y: y * (cv.height / r.height) };
+  }
+  function down(e) { drawing = true; signed = true; var p = pos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); mark(); }
+  function move(e) { if (!drawing) return; e.preventDefault(); var p = pos(e); ctx.lineTo(p.x, p.y); ctx.stroke(); }
+  function up() { drawing = false; }
+  function mark() { qa("sig-status").textContent = "Signed ✓"; qa("sig-error").classList.add("hidden"); }
+  cv.addEventListener("mousedown", down); cv.addEventListener("mousemove", move);
+  window.addEventListener("mouseup", up);
+  cv.addEventListener("touchstart", down); cv.addEventListener("touchmove", move); cv.addEventListener("touchend", up);
+
+  qa("sig-clear").addEventListener("click", function () {
+    ctx.clearRect(0, 0, cv.width, cv.height); signed = false;
+    qa("sig-status").textContent = "Not signed";
+  });
+  qa("sig-auto").addEventListener("click", function () {
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    ctx.beginPath(); ctx.moveTo(60, 110);
+    ctx.bezierCurveTo(140, 20, 200, 150, 280, 70);
+    ctx.bezierCurveTo(340, 20, 380, 130, 470, 80);
+    ctx.bezierCurveTo(520, 55, 560, 110, 630, 65);
+    ctx.stroke();
+    signed = true; mark();
+  });
+
+  qa("to-step-3-back").addEventListener("click", function () { goto(3); });
+  qa("to-step-5").addEventListener("click", function () {
+    var needId = !qa("id-type").value || !qa("id-file").files.length;
+    qa("id-file-error").classList.toggle("hidden", !needId);
+    qa("sig-error").classList.toggle("hidden", signed);
+    if (needId || !signed) { NC.toast("Upload an ID document and sign before continuing", "err", 5000); return; }
+    goto(5);
+  });
+
+  /* ---------------------------------------------------- step 5: review */
+  function paintReview() {
+    qa("review-address").innerHTML =
+      "<b>" + NC.esc(qa("first-name").value + " " + qa("last-name").value) + "</b><br>" +
+      NC.esc(qa("address1").value) + (qa("address2").value ? "<br>" + NC.esc(qa("address2").value) : "") +
+      "<br>" + NC.esc(qa("city").value + " " + qa("postcode").value) +
+      "<br>" + NC.esc(qa("country").value) +
+      '<div class="tiny muted" style="margin-top:6px">' + NC.esc(qa("email").value) + " · " + NC.esc(qa("phone").value) + "</div>";
+
+    var speed = (NC.checkedByName("deliverySpeed") || {}).value || "standard";
+    var label = { standard: "Standard (3–5 working days) — free",
+                  express: "Express (next working day) — $12.00",
+                  timed: "Timed slot — $18.00" }[speed];
+    qa("review-delivery").innerHTML = "<b>" + label + "</b>" +
+      (speed === "timed" ? '<div class="tiny muted">' + NC.esc(qa("delivery-date").value) + " · " +
+        NC.esc(qa("delivery-slot").value) + "</div>" : "") +
+      (qa("delivery-notes").value ? '<div class="tiny muted" style="margin-top:6px">Note: ' +
+        NC.esc(qa("delivery-notes").value) + "</div>" : "");
+
+    qa("review-payment").innerHTML = payment
+      ? "<b>Card •••• " + NC.esc(payment.last4) + "</b> <span class='badge badge-new'>verified</span>" +
+        '<div class="tiny muted mono">' + NC.esc(payment.token) + "</div>"
+      : "<b>Invoice / wallet</b>";
+
+    qa("review-items-body").innerHTML = NC.Cart.lines().map(function (l) {
+      return '<tr data-qa="review-row-' + l.sku + '"><td>' + NC.esc(l.name) +
+        '<div class="tiny muted mono">' + l.sku + "</div></td>" +
+        '<td class="num">' + l.qty + '</td><td class="num"><b>' + money(l.lineTotal) + "</b></td></tr>";
+    }).join("");
+    NC.chaosify(qa("panel-review"));
+  }
+
+  qa("edit-address").addEventListener("click", function () { goto(1); });
+  qa("edit-delivery").addEventListener("click", function () { goto(2); });
+  qa("edit-payment").addEventListener("click", function () { goto(3); });
+  qa("to-step-4-back").addEventListener("click", function () { goto(4); });
+
+  qa("accept-terms").addEventListener("change", function (e) {
+    qa("place-order").disabled = !e.target.checked;
+    e.target.closest(".check-card").classList.toggle("selected", e.target.checked);
+  });
+
+  qa("place-order").addEventListener("click", async function () {
+    var ok = await NC.modal({
+      title: "Place this order?",
+      body: '<p class="muted">Total <b>' + qa("co-total").textContent +
+            "</b> will be charged to the verified card. This is a demo — nothing is taken.</p>",
+      ok: "Yes, place order", cancel: "Not yet"
+    });
+    if (!ok) return;
+
+    var btn = qa("place-order");
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span> Placing order…';
+
+    setTimeout(function () {
+      var order = {
+        id: "NC-" + new Date().getFullYear() + "-" +
+            String(Math.floor(Math.random() * 900000) + 100000),
+        placedAt: new Date().toISOString(),
+        name: qa("first-name").value + " " + qa("last-name").value,
+        email: qa("email").value,
+        address: [qa("address1").value, qa("address2").value, qa("city").value,
+                  qa("postcode").value, qa("country").value].filter(Boolean).join(", "),
+        speed: (NC.checkedByName("deliverySpeed") || {}).value,
+        total: qa("co-total").textContent,
+        last4: payment ? payment.last4 : null,
+        token: payment ? payment.token : null,
+        files: files.length + (qa("id-file").files.length ? 1 : 0),
+        items: NC.Cart.lines().map(function (l) {
+          return { sku: l.sku, name: l.name, qty: l.qty, total: l.lineTotal };
+        })
+      };
+      sessionStorage.setItem("nc_order", JSON.stringify(order));
+      NC.Cart.clear();
+      location.href = "confirmation.html";
+    }, 1800);
+  });
+
+  document.addEventListener("cart:change", paintSummary);
+  goto(1);
+});
+</script>
+</body>
+</html>

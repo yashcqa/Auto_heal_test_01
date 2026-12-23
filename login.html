@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="en" data-page="login" data-base="">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Account — NovaCart</title>
+<link rel="icon" href="assets/img/placeholder.svg">
+<link rel="stylesheet" href="assets/css/styles.css">
+<style>
+  .auth-wrap { max-width: 920px; }
+  .strength { height: 6px; border-radius: 999px; background: var(--surface-2); overflow: hidden; margin-top: 7px; }
+  .strength > i { display: block; height: 100%; width: 0; transition: width .2s, background .2s; }
+  .avatar { width: 72px; height: 72px; border-radius: 50%; background: linear-gradient(135deg,var(--violet),var(--teal));
+            display: grid; place-items: center; color: #fff; font-size: 26px; font-weight: 700; }
+</style>
+</head>
+<body>
+<div id="site-header"></div>
+
+<section class="section">
+  <div class="wrap auth-wrap">
+
+    <!-- ===================================================== LOGGED OUT -->
+    <div data-qa="auth-block">
+      <div class="section-head center">
+        <div class="eyebrow">Account</div>
+        <h2>Sign in to NovaCart</h2>
+        <p class="muted">Demo credentials: <span class="mono">qa@novacart.test</span> / <span class="mono">Test@1234</span></p>
+      </div>
+
+      <div class="two-col" style="grid-template-columns:1fr 1fr">
+        <!-- sign in -->
+        <div class="card card-pad">
+          <div class="tabs" role="tablist" data-qa="auth-tabs">
+            <button class="tab" role="tab" aria-selected="true"  data-qa="tab-signin"   aria-controls="pane-signin">Sign in</button>
+            <button class="tab" role="tab" aria-selected="false" data-qa="tab-register" aria-controls="pane-register">Create account</button>
+          </div>
+
+          <!-- ---------------------------------------------- sign in -->
+          <div class="tabpanel" id="pane-signin" role="tabpanel" data-qa="pane-signin">
+            <div class="alert alert-err hidden" style="margin-bottom:16px" data-qa="login-error" role="alert">
+              ✕ <span data-qa="login-error-text">Incorrect email or password</span>
+            </div>
+
+            <form id="loginForm" name="loginForm" data-qa="login-form" novalidate>
+              <div class="field">
+                <label for="loginEmail">Email <span class="req">*</span></label>
+                <input class="input" type="email" id="loginEmail" name="email" autocomplete="off"
+                       data-testid="login-email" data-qa="login-email"
+                       placeholder="qa@novacart.test" data-chaos-wrap>
+                <div class="error-text hidden" data-qa="login-email-error">Enter a valid email</div>
+              </div>
+
+              <!-- password lives inside an open shadow root -->
+              <div class="field">
+                <nc-secure-field id="loginPassword" data-qa="login-password"
+                                 label="Password" field="password"
+                                 placeholder="Test@1234"></nc-secure-field>
+              </div>
+
+              <div class="spread" style="margin-bottom:14px">
+                <label class="check" style="margin:0">
+                  <input type="checkbox" id="rememberMe" name="rememberMe" data-qa="remember-me">
+                  <span>Remember me</span>
+                </label>
+                <a href="#" class="tiny" data-qa="forgot-password">Forgot password?</a>
+              </div>
+
+              <button class="btn btn-lg btn-block" type="submit"
+                      data-testid="login-submit" data-qa="login-submit">Sign in</button>
+            </form>
+
+            <div class="row" style="margin-top:14px;justify-content:center;gap:8px">
+              <button class="btn btn-ghost btn-sm" data-qa="sso-google">Continue with Google</button>
+              <button class="btn btn-ghost btn-sm" data-qa="sso-github">Continue with GitHub</button>
+            </div>
+            <div class="hint center" style="margin-top:8px">SSO buttons are stubs — they only raise a toast.</div>
+          </div>
+
+          <!-- --------------------------------------------- register -->
+          <div class="tabpanel" id="pane-register" role="tabpanel" data-qa="pane-register" hidden>
+            <form id="registerForm" name="registerForm" data-qa="register-form" novalidate>
+              <div class="grid-2">
+                <div class="field">
+                  <label for="regFirst">First name <span class="req">*</span></label>
+                  <input class="input" id="regFirst" name="firstName" data-qa="reg-first">
+                  <div class="error-text hidden" data-qa="reg-first-error">Required</div>
+                </div>
+                <div class="field">
+                  <label for="regLast">Last name <span class="req">*</span></label>
+                  <input class="input" id="regLast" name="lastName" data-qa="reg-last">
+                  <div class="error-text hidden" data-qa="reg-last-error">Required</div>
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="regEmail">Email <span class="req">*</span></label>
+                <input class="input" type="email" id="regEmail" name="email" data-qa="reg-email">
+                <div class="error-text hidden" data-qa="reg-email-error">Enter a valid email</div>
+              </div>
+
+              <div class="field">
+                <label for="regPass">Password <span class="req">*</span></label>
+                <input class="input" type="password" id="regPass" name="password"
+                       data-testid="reg-password" data-qa="reg-password" autocomplete="new-password">
+                <div class="strength"><i data-qa="pw-bar"></i></div>
+                <div class="hint">Strength: <b data-qa="pw-label">—</b> · 8+ characters with a number and a symbol</div>
+                <div class="error-text hidden" data-qa="reg-password-error">Password is too weak</div>
+              </div>
+
+              <div class="field">
+                <label for="regPass2">Confirm password <span class="req">*</span></label>
+                <input class="input" type="password" id="regPass2" name="passwordConfirm" data-qa="reg-password2">
+                <div class="error-text hidden" data-qa="reg-password2-error">Passwords do not match</div>
+              </div>
+
+              <div class="field">
+                <label for="regDob">Date of birth</label>
+                <input class="input" type="date" id="regDob" name="dob" data-qa="reg-dob">
+              </div>
+
+              <label class="check">
+                <input type="checkbox" id="regTerms" name="terms" data-qa="reg-terms">
+                <span>I accept the terms of service <span class="req">*</span></span>
+              </label>
+              <div class="error-text hidden" data-qa="reg-terms-error">You must accept the terms</div>
+
+              <button class="btn btn-lg btn-block" type="submit" style="margin-top:8px"
+                      data-testid="register-submit" data-qa="register-submit">Create account</button>
+            </form>
+          </div>
+        </div>
+
+        <!-- side panel -->
+        <div>
+          <div class="card card-pad">
+            <div class="eyebrow">What this page exercises</div>
+            <ul class="muted" style="font-size:14px;padding-left:18px;margin:0">
+              <li>A password field inside an <b>open shadow root</b> — your driver has to pierce it</li>
+              <li>Failed-login error banner for negative-path assertions</li>
+              <li>Session gate: the profile panel only renders once signed in</li>
+              <li>Live password-strength meter driven by keystrokes</li>
+              <li>A <b>closed shadow root</b> that should fail cleanly, not hang</li>
+            </ul>
+          </div>
+
+          <div class="card card-pad" style="margin-top:18px">
+            <div class="eyebrow">Closed shadow root</div>
+            <nc-locked-box data-qa="locked-box"></nc-locked-box>
+            <div class="hint">Expect your framework to report “element not found”, quickly.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ====================================================== LOGGED IN -->
+    <div class="hidden" data-qa="profile-block">
+      <div class="card card-pad">
+        <div class="row" style="gap:18px">
+          <div class="avatar" data-qa="profile-avatar">A</div>
+          <div class="grow">
+            <h2 style="margin-bottom:2px" data-testid="profile-name" data-qa="profile-name">—</h2>
+            <div class="muted" data-qa="profile-email">—</div>
+          </div>
+          <button class="btn btn-ghost" data-testid="logout" data-qa="logout">Sign out</button>
+        </div>
+      </div>
+
+      <div class="two-col" style="grid-template-columns:1fr 1fr;margin-top:20px">
+        <div class="card card-pad">
+          <h3 style="font-size:16px">Profile details</h3>
+          <div class="field">
+            <label for="profDisplay">Display name</label>
+            <input class="input" id="profDisplay" name="displayName" data-qa="prof-display" value="Alex Rivera">
+          </div>
+          <div class="field">
+            <label for="profPhone">Mobile</label>
+            <input class="input" type="tel" id="profPhone" name="phone" data-qa="prof-phone" value="+44 7700 900123">
+          </div>
+          <div class="field">
+            <label for="profLang">Preferred language</label>
+            <select class="select" id="profLang" name="language" data-qa="prof-language">
+              <option>English (UK)</option><option>English (US)</option>
+              <option>Deutsch</option><option>Français</option><option>日本語</option>
+            </select>
+          </div>
+          <div class="field">
+            <span class="label">Profile photo</span>
+            <input type="file" class="input" accept="image/*" data-qa="prof-avatar-upload">
+            <div class="hint">A plain visible file input — the simplest upload target on the site.</div>
+          </div>
+          <button class="btn" data-qa="prof-save">Save</button>
+          <span class="ok-text hidden" data-qa="prof-saved">Profile saved ✓</span>
+        </div>
+
+        <div class="card card-pad">
+          <h3 style="font-size:16px">Notification settings</h3>
+          <label class="switch" style="display:flex;margin-bottom:12px">
+            <input type="checkbox" checked data-qa="notif-order"><span class="track"></span><span>Order updates</span>
+          </label>
+          <label class="switch" style="display:flex;margin-bottom:12px">
+            <input type="checkbox" data-qa="notif-marketing"><span class="track"></span><span>Marketing email</span>
+          </label>
+          <label class="switch" style="display:flex;margin-bottom:12px">
+            <input type="checkbox" checked data-qa="notif-restock"><span class="track"></span><span>Restock alerts</span>
+          </label>
+          <hr>
+          <h3 style="font-size:16px">Recent orders</h3>
+          <div class="table-wrap">
+            <table class="tbl" data-qa="orders-table">
+              <thead><tr><th>Order</th><th>Date</th><th class="num">Total</th></tr></thead>
+              <tbody>
+                <tr data-qa="order-row-1"><td class="mono">NC-2026-480921</td><td>12 Dec 2026</td><td class="num">$428.92</td></tr>
+                <tr data-qa="order-row-2"><td class="mono">NC-2026-311740</td><td>02 Nov 2026</td><td class="num">$89.00</td></tr>
+                <tr data-qa="order-row-3"><td class="mono">NC-2026-209883</td><td>18 Sep 2026</td><td class="num">$214.50</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<div id="site-footer"></div>
+
+<script src="assets/js/data.js"></script>
+<script src="assets/js/components.js"></script>
+<script src="assets/js/app.js"></script>
+<script>
+document.addEventListener("nc:ready", function () {
+  var NC = window.NC, qa = NC.qa;
+
+  function paint() {
+    var u = NC.Auth.current();
+    qa("auth-block").classList.toggle("hidden", !!u);
+    qa("profile-block").classList.toggle("hidden", !u);
+    if (u) {
+      qa("profile-name").textContent = u.name;
+      qa("profile-email").textContent = u.email;
+      qa("profile-avatar").textContent = u.name[0].toUpperCase();
+    }
+  }
+
+  /* ------------------------------------------------------------- tabs */
+  NC.$$('[data-qa="auth-tabs"] [role="tab"]').forEach(function (t) {
+    t.addEventListener("click", function () {
+      NC.$$('[data-qa="auth-tabs"] [role="tab"]').forEach(function (x) {
+        x.setAttribute("aria-selected", "false");
+        document.getElementById(x.getAttribute("aria-controls")).hidden = true;
+      });
+      t.setAttribute("aria-selected", "true");
+      document.getElementById(t.getAttribute("aria-controls")).hidden = false;
+    });
+  });
+
+  /* ----------------------------------------------------------- log in */
+  qa("login-form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var email = qa("login-email").value.trim();
+    var pw = qa("login-password").value;
+    var banner = qa("login-error");
+
+    var emailBad = !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email);
+    qa("login-email-error").classList.toggle("hidden", !emailBad);
+    qa("login-email").classList.toggle("is-error", emailBad);
+    if (emailBad) return;
+
+    if (!pw) { qa("login-password").markInvalid("Password is required"); return; }
+
+    if (NC.Auth.login(email, pw)) {
+      banner.classList.add("hidden");
+      NC.toast("Signed in as " + email, "ok");
+      paint();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } else {
+      qa("login-error-text").textContent = "Incorrect email or password — try qa@novacart.test / Test@1234";
+      banner.classList.remove("hidden");
+      qa("login-password").markInvalid("Check your password");
+      NC.toast("Sign-in failed", "err");
+    }
+  });
+
+  qa("forgot-password").addEventListener("click", async function (e) {
+    e.preventDefault();
+    await NC.modal({
+      title: "Reset your password",
+      body: '<p class="muted">We will email a reset link.</p>' +
+            '<input class="input" placeholder="you@company.com" data-qa="reset-email">',
+      ok: "Send link", cancel: "Cancel"
+    });
+    NC.toast("If that address exists, a reset link is on its way", "");
+  });
+
+  qa("sso-google").addEventListener("click", function () { NC.toast("Google SSO is a stub in this demo", ""); });
+  qa("sso-github").addEventListener("click", function () { NC.toast("GitHub SSO is a stub in this demo", ""); });
+
+  /* ---------------------------------------------------------- sign up */
+  var pwIn = qa("reg-password");
+  pwIn.addEventListener("input", function () {
+    var v = pwIn.value, score = 0;
+    if (v.length >= 8) score++;
+    if (/[A-Z]/.test(v)) score++;
+    if (/\d/.test(v)) score++;
+    if (/[^A-Za-z0-9]/.test(v)) score++;
+    var pct = [0, 25, 50, 75, 100][score];
+    var col = ["#e5484d", "#e5484d", "#ff9f1c", "#00bfa6", "#00bfa6"][score];
+    var lbl = ["—", "Weak", "Fair", "Good", "Strong"][score];
+    var bar = qa("pw-bar");
+    bar.style.width = pct + "%"; bar.style.background = col;
+    qa("pw-label").textContent = lbl;
+  });
+
+  qa("register-form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    function bad(name, cond) {
+      qa(name + "-error").classList.toggle("hidden", !cond);
+      var f = qa(name); if (f) f.classList.toggle("is-error", !!cond);
+      return !cond;
+    }
+    var ok = true;
+    ok = bad("reg-first", !qa("reg-first").value.trim()) && ok;
+    ok = bad("reg-last",  !qa("reg-last").value.trim()) && ok;
+    ok = bad("reg-email", !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(qa("reg-email").value.trim())) && ok;
+    ok = bad("reg-password", qa("reg-password").value.length < 8) && ok;
+    ok = bad("reg-password2", qa("reg-password2").value !== qa("reg-password").value) && ok;
+    ok = bad("reg-terms", !qa("reg-terms").checked) && ok;
+    if (!ok) { NC.toast("Fix the highlighted fields", "err"); return; }
+
+    NC.Auth.USERS.push({
+      email: qa("reg-email").value.trim(), password: qa("reg-password").value,
+      name: qa("reg-first").value.trim() + " " + qa("reg-last").value.trim()
+    });
+    NC.Auth.login(qa("reg-email").value.trim(), qa("reg-password").value);
+    NC.toast("Account created — you are signed in", "ok");
+    paint();
+  });
+
+  /* --------------------------------------------------------- profile */
+  qa("logout").addEventListener("click", function () {
+    NC.Auth.logout(); paint(); NC.toast("Signed out", "");
+  });
+  qa("prof-save").addEventListener("click", function () {
+    qa("prof-saved").classList.remove("hidden");
+    NC.toast("Profile saved", "ok");
+  });
+
+  paint();
+  NC.chaosify(document.body);
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" role="img">
+  <defs>
+    <linearGradient id="bgC" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1d2233"/><stop offset="1" stop-color="#3c2f4d"/>
+    </linearGradient>
+    <linearGradient id="mtC" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity=".9"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity=".45"/>
+    </linearGradient>
+    <filter id="shC" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="14" stdDeviation="18" flood-color="#0b1020" flood-opacity=".28"/>
+    </filter>
+  </defs>
+  <rect width="800" height="600" fill="url(#bgC)"/>
+  <circle cx="650" cy="110" r="190" fill="#ffffff" opacity=".07"/>
+  <circle cx="130" cy="520" r="150" fill="#ffffff" opacity=".05"/>
+  <g filter="url(#shC)">
+  <rect x="352" y="150" width="96" height="190" rx="48" fill="#eceef6"/>
+  <g stroke="#b8bdd0" stroke-width="5">
+    <line x1="366" y1="186" x2="434" y2="186"/><line x1="366" y1="210" x2="434" y2="210"/>
+    <line x1="366" y1="234" x2="434" y2="234"/><line x1="366" y1="258" x2="434" y2="258"/>
+    <line x1="366" y1="282" x2="434" y2="282"/><line x1="366" y1="306" x2="434" y2="306"/>
+  </g>
+  <path d="M310 300 a90 90 0 0 0 180 0" fill="none" stroke="#f3f4fa" stroke-width="16" stroke-linecap="round"/>
+  <rect x="388" y="386" width="24" height="70" fill="#dfe2ee"/>
+  <rect x="330" y="450" width="140" height="22" rx="11" fill="#f3f4fa"/></g>
+</svg>

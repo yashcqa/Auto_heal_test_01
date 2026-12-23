@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" role="img">
+  <defs>
+    <linearGradient id="bgF" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2f3440"/><stop offset="1" stop-color="#565f72"/>
+    </linearGradient>
+    <linearGradient id="mtF" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity=".9"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity=".45"/>
+    </linearGradient>
+    <filter id="shF" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="14" stdDeviation="18" flood-color="#0b1020" flood-opacity=".28"/>
+    </filter>
+  </defs>
+  <rect width="800" height="600" fill="url(#bgF)"/>
+  <circle cx="650" cy="110" r="190" fill="#ffffff" opacity=".07"/>
+  <circle cx="130" cy="520" r="150" fill="#ffffff" opacity=".05"/>
+  <g filter="url(#shF)">
+  <ellipse cx="400" cy="300" rx="150" ry="150" fill="none" stroke="#e8eaf2" stroke-width="54"/>
+  <ellipse cx="400" cy="300" rx="150" ry="150" fill="none" stroke="#b9bfd2" stroke-width="10"/>
+  <ellipse cx="400" cy="300" rx="104" ry="104" fill="none" stroke="#9aa2b8" stroke-width="6"/>
+  <circle cx="400" cy="438" r="13" fill="#00bfa6"/></g>
+</svg>

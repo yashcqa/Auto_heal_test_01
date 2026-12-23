@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Newsletter signup (iframe)</title>
+<link rel="stylesheet" href="../assets/css/styles.css">
+<style>
+  body { background: var(--surface); padding: 22px; }
+  .frame-tag { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+               color: var(--violet-dark); background: var(--violet-soft);
+               padding: 3px 8px; border-radius: 999px; display: inline-block; margin-bottom: 10px; }
+</style>
+</head>
+<body>
+  <span class="frame-tag" data-qa="nl-tag">inside iframe #newsletterFrame</span>
+  <h3 data-qa="nl-title" style="margin-bottom:4px">Get restock alerts</h3>
+  <p class="muted tiny" data-qa="nl-sub">
+    Switch into this frame before touching any field below.
+  </p>
+
+  <form id="newsletterForm" name="newsletterForm" data-qa="nl-form" novalidate>
+    <div class="field">
+      <label for="nlEmail">Email address <span class="req">*</span></label>
+      <input class="input" type="email" id="nlEmail" name="email" data-testid="nl-email"
+             data-qa="nl-email" placeholder="you@company.com" autocomplete="off">
+      <div class="error-text hidden" data-qa="nl-email-error">Enter a valid email address</div>
+    </div>
+
+    <div class="field">
+      <label for="nlFreq">Frequency</label>
+      <select class="select" id="nlFreq" name="frequency" data-testid="nl-frequency" data-qa="nl-frequency">
+        <option value="weekly">Weekly digest</option>
+        <option value="monthly">Monthly roundup</option>
+        <option value="drops">Only new drops</option>
+      </select>
+    </div>
+
+    <label class="check">
+      <input type="checkbox" id="nlConsent" name="consent" data-testid="nl-consent" data-qa="nl-consent">
+      <span>I agree to receive marketing email from NovaCart</span>
+    </label>
+
+    <div class="row" style="margin-top:12px">
+      <button class="btn" type="submit" id="nlSubmit" data-testid="nl-submit" data-qa="nl-submit">Subscribe</button>
+      <button class="btn btn-ghost" type="reset" data-qa="nl-reset">Clear</button>
+    </div>
+  </form>
+
+  <div class="alert alert-ok hidden" style="margin-top:16px" data-qa="nl-success" role="status">
+    ✓ <span>Subscribed — check <b data-qa="nl-success-email"></b> for a confirmation.</span>
+  </div>
+
+<script src="../assets/js/app.js"></script>
+<script>
+document.addEventListener("nc:ready", function () {
+  var qa = window.NC.qa;
+  var form = qa("nl-form"), email = qa("nl-email"),
+      err = qa("nl-email-error"), ok = qa("nl-success");
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var v = email.value.trim();
+    var valid = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
+    err.classList.toggle("hidden", valid);
+    email.classList.toggle("is-error", !valid);
+    if (!valid) { ok.classList.add("hidden"); return; }
+    if (!qa("nl-consent").checked) {
+      window.NC.toast("Tick the consent box first", "err");
+      return;
+    }
+    qa("nl-success-email").textContent = v;
+    ok.classList.remove("hidden");
+    /* tell the parent page — cross-frame event for verification steps */
+    try { parent.postMessage({ source: "novacart", type: "newsletter", email: v }, "*"); } catch (ex) {}
+  });
+
+  form.addEventListener("reset", function () {
+    err.classList.add("hidden"); email.classList.remove("is-error"); ok.classList.add("hidden");
+  });
+});
+</script>
+</body>
+</html>
